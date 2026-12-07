@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crucigrama del Resguardo Indígena de Yascual - 5 niveles</title>
+<meta name="description" content="Resuelve cinco niveles del crucigrama cultural del Resguardo Indígena de Yascual.">
+<meta name="robots" content="noindex, follow">
+<style>
+  :root{--tierra:#0b1226;--maiz:#fcc419;--selva:#1d4e6e;--rojo:#a8402a;--crema:#eef2f6;--texto:#0b1226}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,serif;background:var(--crema);color:var(--texto);line-height:1.5}
+  header{background:linear-gradient(90deg,#0b1226,#1d4e6e);color:var(--crema);padding:24px 16px;text-align:center;border-bottom:8px solid var(--maiz)}
+  header h1{margin:0;font-size:1.8rem}
+  header p{margin:6px 0 0;opacity:.9}
+  main{max-width:820px;margin:0 auto;padding:16px}
+  .niveles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .btn{font:inherit;padding:10px 18px;border:2px solid var(--tierra);background:var(--tierra);color:var(--crema);border-radius:8px;cursor:pointer}
+  .btn.sec{background:#fff;color:var(--tierra)}
+  .btn.on{background:var(--maiz);color:var(--texto);border-color:var(--maiz);font-weight:bold}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn:focus-visible,input:focus-visible{outline:3px solid var(--maiz);outline-offset:1px}
+  .hidden{display:none}
+  .sub{text-align:center;margin:12px 0 4px;font-size:1.1rem}
+  .sub b{color:var(--tierra)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+  .wrap{overflow-x:auto;padding:8px 0;text-align:center}
+  #grid{display:inline-grid;gap:2px;padding:8px;background:var(--tierra);border-radius:8px}
+  .cell{position:relative;width:38px;height:38px}
+  .cell.l{background:#fff}
+  .cell input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:bold 1.2rem Georgia,serif;text-transform:uppercase;padding:8px 0 0;color:var(--texto);caret-color:transparent}
+  .cell input:focus{background:#fff3cf}
+  .cell .n{position:absolute;top:1px;left:3px;font-size:.6rem;font-weight:bold;color:var(--tierra);pointer-events:none}
+  .cell.ok{background:#cfe8c8}
+  .cell.bad{background:#f3cfc7}
+  .clues{margin-top:16px}
+  .clues h2{font-size:1.1rem;margin:0 0 6px;border-bottom:3px solid var(--maiz)}
+  .clues ol{margin:0;padding:0;list-style:none}
+  .clues li{margin:6px 0}
+  .howto{background:#fff;border:2px solid var(--tierra);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+  .howto summary{cursor:pointer;font-weight:bold;color:var(--tierra)}
+  .howto ol{margin:8px 0 0;padding-left:20px}
+  .clues li{cursor:pointer;padding:4px 6px;border-radius:6px}
+  .clues li:hover,.clues li.sel{background:#fff3cf}
+  .cell.sel{background:#fff3cf}
+  .cell.hint{background:#dff0ff}
+  .msg{text-align:center;font-weight:bold;font-size:1.1rem;min-height:1.6em}
+</style>
+</head>
+<body>
+<header>
+  <h1>Crucigrama del Resguardo Indígena de Yascual</h1>
+  <p>Descifra las palabras de nuestra cultura. Cada nivel es más difícil.</p>
+  <p><a href="/juegos" style="display:inline-block;margin-top:12px;padding:8px 14px;border:1px solid #eef2f6;border-radius:8px;color:#eef2f6;text-decoration:none">← Volver a todos los juegos</a></p>
+</header>
+
+<main>
+  <details class="howto" open>
+    <summary>¿Cómo se juega?</summary>
+    <ol>
+      <li>Lee las pistas. Toca una pista de la lista y se marca su palabra en el cuadro.</li>
+      <li>Escribe la palabra en las casillas. El cursor avanza solo.</li>
+      <li>Si te trabas, usa el botón <b>Pista</b>: te descubre una letra de la palabra marcada. Tienes pocas por nivel, así que úsalas bien.</li>
+      <li>Las palabras se cruzan: una letra de una palabra te ayuda con la otra.</li>
+      <li>Cuando termines, toca <b>Revisar</b>. Si todo está bien, pasas al siguiente nivel.</li>
+    </ol>
+  </details>
+  <div class="niveles" id="niveles"></div>
+  <p class="sub" id="sub"></p>
+  <div class="msg" id="msg"></div>
+  <div class="wrap"><div id="grid" aria-label="Crucigrama"></div></div>
+  <div class="btns">
+    <button class="btn" id="revisar">Revisar</button>
+    <button class="btn sec" id="pista">Pista (<span id="np"></span>)</button>
+    <button class="btn sec" id="resp">Mostrar respuestas</button>
+    <button class="btn sec" id="otro">Cambiar el acomodo</button>
+    <button class="btn hidden" id="sig">Siguiente nivel</button>
+  </div>
+  <div class="clues"><ol id="lista"></ol></div>
+</main>
+
+<script>
+/* ============================================================
+   EDITA AQUÍ: cambia las palabras y las pistas por las del cabildo.
+   - Palabras en MAYÚSCULAS, sin tildes y sin espacios.
+   - Puedes usar palabras en su lengua propia.
+   - Mientras más alto el nivel, más palabras y pistas más difíciles.
+   - Nivel 1-3: la pista dice cuántas letras tiene.
+   - Nivel 4-5: no dice las letras y no se pueden ver las respuestas.
+   ============================================================ */
+const NIVELES = [
+  { nombre:"Muy fácil", palabras:[
+    {w:"MAIZ",  c:"Grano amarillo con el que se hacen arepas y mazamorra"},
+    {w:"AGUA",  c:"Corre por el río y la necesitamos para vivir"},
+    {w:"SOL",   c:"Nos da luz y calor durante el día"},
+    {w:"LUNA",  c:"Alumbra la noche"},
+    {w:"TIERRA",c:"Donde sembramos los alimentos"}
+  ]},
+  { nombre:"Fácil", palabras:[
+    {w:"MINGA",   c:"Trabajo que hacemos todos juntos por la comunidad"},
+    {w:"TEJIDO",  c:"Se hace con hilos y guarda nuestra identidad"},
+    {w:"SEMILLA", c:"Se guarda y se siembra para que nazca la planta"},
+    {w:"MAYOR",   c:"Persona de edad a quien se respeta por su sabiduría"},
+    {w:"RIO",     c:"Corriente de agua que baja de la montaña"},
+    {w:"FUEGO",   c:"Se prende en el fogón y reúne a la familia"},
+    {w:"CASA",    c:"Lugar donde vive la familia"}
+  ]},
+  { nombre:"Medio", palabras:[
+    {w:"CABILDO",    c:"Gobierno propio de la comunidad indígena"},
+    {w:"TERRITORIO", c:"Espacio de vida donde la comunidad vive y cuida la naturaleza"},
+    {w:"ABUELO",     c:"Cuenta las historias a sus nietos junto al fogón"},
+    {w:"MOCHILA",    c:"Bolso tejido que se lleva al hombro"},
+    {w:"CAMINO",     c:"Senda por la que caminaron nuestros mayores"},
+    {w:"MONTE",      c:"Lugar sagrado lleno de plantas y animales"},
+    {w:"PALABRA",    c:"Se da y se cumple; vale más que un papel"},
+    {w:"COSECHA",    c:"Se recoge después de esperar que crezca la siembra"},
+    {w:"ARTESANIA",  c:"Objetos hechos a mano con saber tradicional"}
+  ]},
+  { nombre:"Difícil", palabras:[
+    {w:"GOBERNADOR",  c:"Quien representa y dirige al cabildo"},
+    {w:"AUTORIDAD",   c:"Quien guía a la comunidad según la ley propia"},
+    {w:"RESGUARDO",   c:"Territorio colectivo reconocido a los pueblos indígenas"},
+    {w:"SABEDOR",     c:"Guardián del conocimiento tradicional y espiritual"},
+    {w:"TRADICION",   c:"Costumbre que pasa de generación en generación"},
+    {w:"CEREMONIA",   c:"Acto sagrado para agradecer o pedir permiso a la naturaleza"},
+    {w:"ANCESTROS",   c:"Quienes vivieron antes que nosotros y nos dejaron su herencia"},
+    {w:"RESISTENCIA", c:"Defender la cultura y el territorio con firmeza"},
+    {w:"MEDICINA",    c:"Conocimiento de plantas para sanar el cuerpo y el espíritu"},
+    {w:"IDENTIDAD",   c:"Lo que nos hace reconocernos como pueblo"},
+    {w:"ARMONIA",     c:"Equilibrio entre las personas y la naturaleza"}
+  ]},
+  { nombre:"Muy difícil", palabras:[
+    {w:"AUTONOMIA",       c:"Derecho a gobernarse con normas propias"},
+    {w:"JURISDICCION",    c:"Poder de las autoridades para aplicar justicia propia en su territorio"},
+    {w:"CONSEJO",         c:"Reunión de autoridades y mayores para decidir"},
+    {w:"CONSULTA",        c:"Derecho previo: preguntar a la comunidad antes de intervenir su territorio"},
+    {w:"ORALIDAD",        c:"Forma de pasar el saber hablando, sin escribir"},
+    {w:"CONOCIMIENTO",    c:"Lo que se aprende de la experiencia y de los mayores"},
+    {w:"ESPIRITUALIDAD",  c:"Relación sagrada con la naturaleza y los ancestros"},
+    {w:"SOBERANIA",       c:"Decidir sobre los alimentos, semillas y tierras propias"},
+    {w:"COSMOVISION",     c:"Manera propia de entender el mundo y la vida"},
+    {w:"TERRITORIALIDAD", c:"Vínculo profundo entre un pueblo y su espacio de vida"},
+    {w:"LENGUA",          c:"Idioma propio que guarda el pensamiento del pueblo"},
+    {w:"COLECTIVO",       c:"Lo que pertenece y se decide entre todos"},
+    {w:"COMUNIDAD",       c:"Conjunto de familias que comparten territorio y cultura"}
+  ]}
+];
+/* ============================================================ */
+
+const $=id=>document.getElementById(id);
+const K=(r,c)=>r+","+c;
+let nivel=0, G, words, inputs, curDir=0, desbloqueado=0, selWord=null, pistasLeft=0;
+const PISTAS=[5,5,4,3,2]; // pistas de letra por nivel
+
+try{ desbloqueado=Math.min(NIVELES.length-1,parseInt(localStorage.getItem("cabildo_nivel")||"0",10)||0) }catch(e){}
+
+function barajar(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+
+function puede(g,w,r,c,d){
+  const dr=d?1:0, dc=d?0:1;
+  if(g.has(K(r-dr,c-dc))||g.has(K(r+dr*w.length,c+dc*w.length))) return false;
+  let cruce=0;
+  for(let i=0;i<w.length;i++){
+    const pr=r+dr*i, pc=c+dc*i, cel=g.get(K(pr,pc));
+    if(cel){ if(cel.l!==w[i]||cel.dirs.has(d)) return false; cruce++; }
+    else if(g.has(K(pr+dc,pc+dr))||g.has(K(pr-dc,pc-dr))) return false;
+  }
+  return cruce>0;
+}
+function poner(g,it,r,c,d){
+  const dr=d?1:0, dc=d?0:1;
+  for(let i=0;i<it.w.length;i++){
+    const k=K(r+dr*i,c+dc*i);
+    if(!g.has(k)) g.set(k,{l:it.w[i],dirs:new Set()});
+    g.get(k).dirs.add(d);
+  }
+  return {...it,r,c,d};
+}
+function generar(lista0){
+  let mejor=null;
+  for(let t=0;t<600;t++){
+    const lista=barajar(lista0).sort((a,b)=>b.w.length-a.w.length+(Math.random()-.5)*5);
+    const g=new Map(), puestas=[poner(g,lista[0],0,0,0)];
+    for(const it of lista.slice(1)){
+      const op=[];
+      g.forEach((cel,k)=>{
+        const [pr,pc]=k.split(",").map(Number);
+        for(let i=0;i<it.w.length;i++) if(it.w[i]===cel.l)
+          for(const d of [0,1]){
+            const r=d?pr-i:pr, c=d?pc:pc-i;
+            if(puede(g,it.w,r,c,d)) op.push([r,c,d]);
+          }
+      });
+      if(op.length){const [r,c,d]=op[Math.floor(Math.random()*op.length)];puestas.push(poner(g,it,r,c,d));}
+    }
+    if(!mejor||puestas.length>mejor.p.length) mejor={g,p:puestas};
+    if(puestas.length===lista.length) break;
+  }
+  return mejor;
+}
+
+function menu(){
+  const n=$("niveles"); n.innerHTML="";
+  NIVELES.forEach((nv,i)=>{
+    const b=document.createElement("button");
+    b.className="btn"+(i===nivel?" on":"");
+    b.disabled=i>desbloqueado;
+    b.textContent=(i>desbloqueado?"🔒 ":"")+"Nivel "+(i+1);
+    b.onclick=()=>{nivel=i;dibujar()};
+    n.appendChild(b);
+  });
+}
+
+function dibujar(){
+  menu();
+  const nv=NIVELES[nivel], res=generar(nv.palabras);
+  G=res.g; words=res.p; inputs=new Map(); $("msg").textContent="";
+  $("sig").classList.add("hidden");
+  $("resp").classList.toggle("hidden",nivel>=3);
+  $("sub").innerHTML="<b>Nivel "+(nivel+1)+" de "+NIVELES.length+"</b>: "+nv.nombre+" ("+words.length+" palabras)";
+  let minR=1e9,minC=1e9,maxR=-1e9,maxC=-1e9;
+  G.forEach((_,k)=>{const [r,c]=k.split(",").map(Number);minR=Math.min(minR,r);maxR=Math.max(maxR,r);minC=Math.min(minC,c);maxC=Math.max(maxC,c)});
+  words.sort((a,b)=>a.r-b.r||a.c-b.c);
+  words.forEach(w=>{w.cells=[];for(let i=0;i<w.w.length;i++)w.cells.push(K(w.r+(w.d?i:0),w.c+(w.d?0:i)))});
+  selWord=null; pistasLeft=PISTAS[nivel]||2; $("np").textContent=pistasLeft;
+  const nums=new Map(); let n=0;
+  words.forEach(w=>{const k=K(w.r,w.c);if(!nums.has(k)) nums.set(k,++n);w.n=nums.get(k)});
+  const grid=$("grid"); grid.innerHTML="";
+  grid.style.gridTemplateColumns="repeat("+(maxC-minC+1)+",38px)";
+  for(let r=minR;r<=maxR;r++) for(let c=minC;c<=maxC;c++){
+    const k=K(r,c), cel=G.get(k), div=document.createElement("div");
+    div.className="cell";
+    if(cel){
+      div.classList.add("l");
+      if(nums.has(k)){const s=document.createElement("span");s.className="n";s.textContent=nums.get(k);div.appendChild(s)}
+      const inp=document.createElement("input");
+      inp.maxLength=2; inp.autocomplete="off"; inp.setAttribute("aria-label","Letra");
+      inp.addEventListener("focus",()=>{if(cel.dirs.size===1) curDir=[...cel.dirs][0]; marcar(k)});
+      inp.addEventListener("mousedown",()=>{if(document.activeElement===inp&&cel.dirs.size===2) curDir=1-curDir});
+      inp.addEventListener("click",()=>marcar(k));
+      inp.addEventListener("input",()=>{
+        const v=inp.value.toUpperCase().replace(/[^A-ZÑ]/g,"").slice(-1);
+        inp.value=v; div.classList.remove("ok","bad");
+        if(v) mover(r,c,1);
+      });
+      inp.addEventListener("keydown",e=>{
+        if(e.key==="Backspace"&&!inp.value){e.preventDefault();mover(r,c,-1)}
+        else if(e.key==="ArrowRight"){curDir=0;mover(r,c,1)}
+        else if(e.key==="ArrowLeft"){curDir=0;mover(r,c,-1)}
+        else if(e.key==="ArrowDown"){curDir=1;mover(r,c,1)}
+        else if(e.key==="ArrowUp"){curDir=1;mover(r,c,-1)}
+      });
+      div.appendChild(inp); inputs.set(k,{inp,div,l:cel.l});
+    }
+    grid.appendChild(div);
+  }
+  $("lista").innerHTML="";
+  words.forEach(w=>{
+    const li=document.createElement("li");
+    li.textContent=w.n+". "+w.c+(nivel<3?" ("+w.w.length+" letras)":"");
+    li.tabIndex=0; li.setAttribute("role","button"); w.li=li;
+    li.onclick=()=>seleccionar(w);
+    li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();seleccionar(w)}};
+    $("lista").appendChild(li);
+  });
+}
+
+function resaltar(w){
+  inputs.forEach(o=>o.div.classList.remove("sel"));
+  words.forEach(x=>x.li&&x.li.classList.remove("sel"));
+  selWord=w;
+  if(w){w.cells.forEach(k=>inputs.get(k).div.classList.add("sel"));w.li.classList.add("sel")}
+}
+function marcar(k){
+  const w=words.find(x=>x.d===curDir&&x.cells.includes(k))||words.find(x=>x.cells.includes(k));
+  if(w) resaltar(w);
+}
+function seleccionar(w){
+  curDir=w.d; resaltar(w);
+  const k=w.cells.find(c=>!inputs.get(c).inp.value)||w.cells[0];
+  inputs.get(k).inp.focus();
+}
+function darPista(){
+  if(pistasLeft<=0){$("msg").textContent="Ya no te quedan pistas en este nivel.";return}
+  if(!selWord){$("msg").textContent="Primero toca una pista de la lista o una casilla de la palabra que quieres ayudar.";return}
+  const k=selWord.cells.find(c=>{const o=inputs.get(c);return o.inp.value.toUpperCase()!==o.l});
+  if(!k){$("msg").textContent="Esa palabra ya está completa.";return}
+  const o=inputs.get(k);
+  o.inp.value=o.l; o.inp.readOnly=true; o.div.classList.remove("ok","bad"); o.div.classList.add("hint");
+  pistasLeft--; $("np").textContent=pistasLeft;
+  $("msg").textContent="Te mostré una letra. Te quedan "+pistasLeft+" pistas.";
+}
+
+function mover(r,c,s){
+  const nk=curDir?K(r+s,c):K(r,c+s);
+  if(inputs.has(nk)) inputs.get(nk).inp.focus();
+}
+
+function revisar(){
+  let ok=0,vacias=0;
+  inputs.forEach(o=>{
+    o.div.classList.remove("ok","bad");
+    const v=o.inp.value.toUpperCase();
+    if(!v) vacias++;
+    else if(v===o.l){o.div.classList.add("ok");ok++}
+    else o.div.classList.add("bad");
+  });
+  const total=inputs.size;
+  if(ok===total){
+    if(nivel<NIVELES.length-1){
+      $("msg").textContent="¡Muy bien! Pasaste el nivel "+(nivel+1)+".";
+      if(nivel+1>desbloqueado){desbloqueado=nivel+1;try{localStorage.setItem("cabildo_nivel",desbloqueado)}catch(e){}}
+      $("sig").classList.remove("hidden"); menu();
+    } else $("msg").textContent="¡Felicitaciones! Completaste los 5 niveles del crucigrama.";
+  } else $("msg").textContent=(vacias?"Llevas ":"Llevas ")+ok+" letras correctas de "+total+(vacias?". Faltan casillas por llenar.":". Corrige las casillas rojas.");
+}
+
+$("revisar").onclick=revisar;
+$("pista").onclick=darPista;
+$("resp").onclick=()=>{inputs.forEach(o=>{o.inp.value=o.l;o.div.classList.remove("bad");o.div.classList.add("ok")});$("msg").textContent="Estas son las respuestas."};
+$("otro").onclick=dibujar;
+$("sig").onclick=()=>{nivel++;dibujar()};
+dibujar();
+</script>
+</body>
+</html>

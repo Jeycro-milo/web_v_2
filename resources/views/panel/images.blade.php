@@ -1,0 +1,130 @@
+@extends('admin.layout')
+
+@section('title', 'Subir imágenes')
+
+@section('content')
+    <div class="bg-white border rounded-xl p-6">
+        <h1 class="text-2xl font-semibold">Subir imágenes</h1>
+        <p class="text-sm text-slate-600 mt-2">Solo usuarios autenticados pueden subir imágenes. El nombre del archivo se generará a partir del título.</p>
+
+        @if ($errors->any())
+            <div class="mt-4 rounded-xl border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm">
+                <ul class="list-disc list-inside">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form class="mt-6 grid gap-4" method="POST" action="{{ route('images.store') }}" enctype="multipart/form-data">
+            @csrf
+            <select class="border rounded-md px-3 py-2" name="event_id">
+                <option value="">-- Selecciona un evento (opcional) --</option>
+                @foreach(\App\Models\Event::latest()->get() as $event)
+                    <option value="{{ $event->id }}">{{ $event->title }}</option>
+                @endforeach
+            </select>
+            <input class="border rounded-md px-3 py-2" type="date" name="published_at">
+            <input class="border rounded-md px-3 py-2" type="text" name="title" placeholder="Título" required>
+            <textarea class="border rounded-md px-3 py-2" name="description" rows="3" placeholder="Descripción"></textarea>
+            <input class="border rounded-md px-3 py-2" type="file" name="file" accept="image/*" required>
+            <input class="border rounded-md px-3 py-2" type="file" name="file_2" accept="image/*">
+            <input class="border rounded-md px-3 py-2" type="file" name="file_3" accept="image/*">
+            <button class="px-4 py-2 rounded-md bg-slate-900 text-white">Subir imagen</button>
+        </form>
+    </div>
+
+    <div class="bg-white border rounded-xl p-6">
+        <h2 class="font-semibold">Últimas imágenes</h2>
+        <div class="mt-4 grid md:grid-cols-3 gap-4">
+            @forelse ($images as $image)
+                <div class="border rounded-lg overflow-hidden">
+                    <div class="aspect-video bg-slate-100">
+                        <img src="{{ \App\Helpers\ImageHelper::url($image->file_path) }}" alt="{{ $image->title }}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-3 text-sm space-y-3">
+                        <div>
+                            <div class="text-slate-500">{{ $image->created_at?->format('d/m/Y') }}</div>
+                            <div class="font-semibold">{{ $image->title }}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                class="image-edit px-3 py-1.5 rounded-md border"
+                                data-action="{{ route('images.update', $image->id) }}"
+                                data-title="{{ $image->title }}"
+                                data-description="{{ $image->description }}"
+                                data-date="{{ $image->published_at }}"
+                            >
+                                Modificar
+                            </button>
+                            <form method="POST" action="{{ route('images.destroy', $image->id) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button class="px-3 py-1.5 rounded-md bg-red-600 text-white">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="rounded-lg border border-dashed p-6 text-sm text-slate-500">Sin imágenes.</div>
+            @endforelse
+        </div>
+    </div>
+
+    <div id="image-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60">
+        <div class="bg-white rounded-2xl w-full max-w-xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold">Modificar imagen</h3>
+                <button id="image-modal-close" class="text-slate-500 hover:text-slate-800">✕</button>
+            </div>
+            <form id="image-modal-form" class="grid gap-3" method="POST" action="" enctype="multipart/form-data">
+                @csrf
+                @method('PUT')
+                <input class="border rounded-md px-3 py-2" type="date" name="published_at" id="modal-date">
+                <input class="border rounded-md px-3 py-2" type="text" name="title" id="modal-title" required>
+                <textarea class="border rounded-md px-3 py-2" name="description" rows="2" id="modal-description"></textarea>
+                <input class="border rounded-md px-3 py-2" type="file" name="file" accept="image/*">
+                <input class="border rounded-md px-3 py-2" type="file" name="file_2" accept="image/*">
+                <input class="border rounded-md px-3 py-2" type="file" name="file_3" accept="image/*">
+                <div class="flex justify-end gap-2">
+                    <button type="button" id="image-modal-cancel" class="px-3 py-1.5 rounded-md border">Cancelar</button>
+                    <button class="px-3 py-1.5 rounded-md bg-slate-900 text-white">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('image-modal');
+        const form = document.getElementById('image-modal-form');
+        const titleInput = document.getElementById('modal-title');
+        const descInput = document.getElementById('modal-description');
+        const dateInput = document.getElementById('modal-date');
+
+        document.querySelectorAll('.image-edit').forEach((button) => {
+            button.addEventListener('click', () => {
+                form.action = button.dataset.action;
+                titleInput.value = button.dataset.title || '';
+                descInput.value = button.dataset.description || '';
+                dateInput.value = button.dataset.date || '';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+        });
+
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.getElementById('image-modal-close').addEventListener('click', closeModal);
+        document.getElementById('image-modal-cancel').addEventListener('click', closeModal);
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+    </script>
+@endsection
