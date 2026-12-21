@@ -1,64 +1,67 @@
 @extends('public.layout')
 
 @section('title', 'Cultura')
+@section('meta_title', 'Cultura y tradiciones del Resguardo Indígena de Yascual')
+@section('meta_description', 'Descubre las tradiciones, las costumbres, los eventos culturales y la identidad del Resguardo Indígena de Yascual.')
 
 @section('content')
     <canvas id="cultura-notes-canvas" class="fixed inset-0 pointer-events-none z-30 opacity-0 transition-opacity duration-300 ease-out"></canvas>
 
-    <section class="relative overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-slate-900"></div>
-        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjAzIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-40"></div>
+    <section class="relative overflow-hidden border-b border-[#e5d9c3] bg-gradient-to-br from-[#eee3cf] via-[#f5efe3] to-[#e8ede5]">
+        <div class="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-emerald-200/30 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-16 left-1/4 h-40 w-80 rounded-full bg-amber-200/40 blur-3xl" aria-hidden="true"></div>
 
         <div class="relative max-w-7xl mx-auto px-6 lg:px-8 py-10">
             <div class="text-center">
-                <h1 class="text-4xl md:text-5xl font-black text-white mb-2">Nuestra Cultura</h1>
-                <p class="text-base md:text-lg text-slate-300">Identidad, tradición y sabiduría ancestral</p>
+                <h1 class="mb-2 text-4xl font-black text-slate-900 md:text-5xl">Nuestra Cultura</h1>
+                <p class="text-base text-slate-600 md:text-lg">Identidad, tradición y sabiduría ancestral</p>
             </div>
         </div>
     </section>
 
-    <section class="max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-10">
-        <div class="backdrop-blur-xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 rounded-2xl p-6">
+    <section class="bg-[#f3ede1] py-8">
+      <div class="mx-auto max-w-7xl space-y-10 px-6 lg:px-8">
+        <div class="rounded-2xl border border-[#e5d9c3] bg-[#fbf7ed] p-6 shadow-sm">
             <div class="text-center mb-6">
                 <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-yellow-400 rounded-2xl mb-4 shadow-2xl">🎵</div>
-                <h2 class="text-3xl font-black text-white mb-2">Nuestro Himno</h2>
-                <p class="text-sm text-slate-300">El canto que nos une como comunidad</p>
+                <h2 class="mb-2 text-3xl font-black text-slate-900">Nuestro Himno</h2>
+                <p class="text-sm text-slate-600">El canto que nos une como comunidad</p>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="space-y-4">
-                    <div class="backdrop-blur-xl bg-slate-900/60 border border-white/10 rounded-2xl p-5">
-                        <h3 class="text-base font-bold text-white mb-3">Reproductor de audio</h3>
+                    <div class="rounded-2xl border border-[#e5d9c3] bg-[#f6efe2] p-5">
+                        <h3 class="mb-3 text-base font-bold text-slate-900">Reproductor de audio</h3>
                         <audio id="cultura-audio" preload="metadata">
                             <source src="{{ asset('audio/audio.mp3') }}" type="audio/mpeg">
                         </audio>
 
-                        <div class="h-24 bg-slate-950/70 rounded-xl border border-white/10 flex items-end gap-1 p-3 overflow-hidden" id="cultura-bars"></div>
+                        <div class="flex h-24 items-end gap-1 overflow-hidden rounded-xl border border-slate-200 bg-slate-900 p-3" id="cultura-bars"></div>
 
                         <div class="mt-4">
                             <div class="h-2 bg-slate-800/60 rounded-full cursor-pointer" id="cultura-progress">
                                 <div id="cultura-progress-fill" class="h-full bg-gradient-to-r from-blue-500 to-yellow-400 rounded-full" style="width: 0%"></div>
                             </div>
-                            <div class="flex justify-between text-xs text-slate-400 mt-2 font-mono">
+                            <div class="mt-2 flex justify-between font-mono text-xs text-slate-500">
                                 <span id="cultura-current">0:00</span>
                                 <span id="cultura-duration">0:00</span>
                             </div>
                         </div>
 
                         <div class="mt-4 flex items-center justify-center gap-4">
-                            <button id="cultura-mute" class="px-3 py-2 rounded-lg bg-slate-800/70 text-slate-200">🔊</button>
-                            <button id="cultura-play" class="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-yellow-400 text-white font-semibold">▶</button>
+                            <button id="cultura-mute" class="rounded-lg border border-[#d8cbb5] bg-[#f7f1e6] px-3 py-2 text-[#36554b] transition hover:bg-[#eee3d2]">🔊</button>
+                            <button id="cultura-play" class="rounded-xl bg-blue-700 px-5 py-2 font-semibold text-white">▶</button>
                         </div>
 
-                        <div class="mt-4 text-xs text-slate-400">
+                        <div class="mt-4 text-xs text-slate-500">
                             Reemplaza el archivo en public/audio/audio.mp3
                         </div>
                     </div>
                 </div>
 
-                <div class="backdrop-blur-xl bg-slate-900/60 border border-white/10 rounded-2xl p-6">
-                    <h3 class="text-2xl font-black text-white mb-3">Himno del Resguardo de Yascual</h3>
-                    <div class="space-y-2 text-slate-100 text-sm leading-relaxed">
+                <div class="rounded-2xl border border-[#e5d9c3] bg-[#f6efe2] p-6">
+                    <h3 class="mb-3 text-2xl font-black text-slate-900">Himno del Resguardo de Yascual</h3>
+                    <div class="space-y-2 text-sm leading-relaxed text-slate-700">
                         <p class="font-semibold">Coro</p>
                         <p>Comuneros de nuestro Yascual,</p>
                         <p>con lucha, amor y autoridad;</p>
@@ -100,28 +103,28 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="backdrop-blur-xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 rounded-2xl p-6">
-                <h3 class="text-xl font-bold text-white mb-3">Nuestra Historia</h3>
-                <p class="text-slate-300">El Resguardo de Yascual es una comunidad indígena con profundas raíces ancestrales en la región de Nariño. Durante generaciones, hemos preservado nuestras tradiciones, lengua y cosmovisión.</p>
+            <div class="rounded-2xl border border-[#e5d9c3] bg-[#fbf7ed] p-6 shadow-sm">
+                <h3 class="mb-3 text-xl font-bold text-slate-900">Nuestra Historia</h3>
+                <p class="text-slate-600">El Resguardo de Yascual es una comunidad indígena con profundas raíces ancestrales en la región de Nariño. Durante generaciones, hemos preservado nuestras tradiciones, lengua y cosmovisión.</p>
             </div>
-            <div class="backdrop-blur-xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 rounded-2xl p-6">
-                <h3 class="text-xl font-bold text-white mb-3">Territorio Sagrado</h3>
-                <p class="text-slate-300">Nuestro territorio es mucho más que tierra; es el espacio donde convergen lo material y lo espiritual. Cada montaña, río y valle tiene un significado especial.</p>
+            <div class="rounded-2xl border border-[#e5d9c3] bg-[#fbf7ed] p-6 shadow-sm">
+                <h3 class="mb-3 text-xl font-bold text-slate-900">Territorio Sagrado</h3>
+                <p class="text-slate-600">Nuestro territorio es mucho más que tierra; es el espacio donde convergen lo material y lo espiritual. Cada montaña, río y valle tiene un significado especial.</p>
             </div>
-            <div class="backdrop-blur-xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 rounded-2xl p-6">
-                <h3 class="text-xl font-bold text-white mb-3">Tradiciones Vivas</h3>
-                <p class="text-slate-300">Mantenemos vivas nuestras prácticas ancestrales: medicina tradicional, artesanías, ceremonias espirituales y cultivos tradicionales.</p>
+            <div class="rounded-2xl border border-[#e5d9c3] bg-[#fbf7ed] p-6 shadow-sm">
+                <h3 class="mb-3 text-xl font-bold text-slate-900">Tradiciones Vivas</h3>
+                <p class="text-slate-600">Mantenemos vivas nuestras prácticas ancestrales: medicina tradicional, artesanías, ceremonias espirituales y cultivos tradicionales.</p>
             </div>
-            <div class="backdrop-blur-xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 rounded-2xl p-6">
-                <h3 class="text-xl font-bold text-white mb-3">Lengua Ancestral</h3>
-                <p class="text-slate-300">Nuestra lengua es el vehículo de nuestra identidad cultural. A través de ella transmitimos conocimientos, historias y valores que definen quiénes somos.</p>
+            <div class="rounded-2xl border border-[#e5d9c3] bg-[#fbf7ed] p-6 shadow-sm">
+                <h3 class="mb-3 text-xl font-bold text-slate-900">Lengua Ancestral</h3>
+                <p class="text-slate-600">Nuestra lengua es el vehículo de nuestra identidad cultural. A través de ella transmitimos conocimientos, historias y valores que definen quiénes somos.</p>
             </div>
         </div>
 
-        <div class="backdrop-blur-xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 rounded-2xl p-6">
+        <div class="rounded-2xl border border-[#e5d9c3] bg-[#eee6d6] p-6">
             <div class="mb-6">
-                <h3 class="text-2xl font-black text-white mb-1.5">Eventos Culturales</h3>
-                <p class="text-sm text-slate-300">Agenda cultural y encuentros comunitarios</p>
+                <h3 class="mb-1.5 text-2xl font-black text-slate-900">Eventos Culturales</h3>
+                <p class="text-sm text-slate-600">Agenda cultural y encuentros comunitarios</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -131,7 +134,7 @@
                         $startsAt = $event->starts_at ? \Illuminate\Support\Carbon::parse($event->starts_at) : null;
                         $endsAt = $event->ends_at ? \Illuminate\Support\Carbon::parse($event->ends_at) : null;
                     @endphp
-                    <article class="group relative backdrop-blur-xl bg-slate-900/60 border border-white/10 rounded-2xl overflow-hidden hover:border-blue-500/50 transition-all hover:shadow-2xl hover:shadow-blue-500/20">
+                    <article class="group relative overflow-hidden rounded-2xl border border-[#e5d9c3] bg-[#fbf7ed] shadow-sm transition-all hover:-translate-y-1 hover:border-emerald-400 hover:shadow-xl">
                         <div class="relative h-48 overflow-hidden">
                             @if ($cover)
                                 <img src="{{ \Illuminate\Support\Facades\Storage::url($cover->file_path) }}" alt="{{ $event->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
@@ -142,13 +145,13 @@
 
                         <div class="p-5 space-y-3">
                             <div class="flex items-start justify-between gap-3">
-                                <h4 class="text-base font-bold text-white">{{ $event->title }}</h4>
+                                <h4 class="text-base font-bold text-slate-900">{{ $event->title }}</h4>
                                 <span class="text-xs px-3 py-1 bg-blue-600 text-white rounded-full font-semibold">Evento</span>
                             </div>
 
-                            <p class="text-sm text-slate-300 line-clamp-3">{{ $event->description ?: 'Sin descripción disponible.' }}</p>
+                            <p class="line-clamp-3 text-sm text-slate-600">{{ $event->description ?: 'Sin descripción disponible.' }}</p>
 
-                            <div class="text-xs text-slate-400 space-y-1">
+                            <div class="space-y-1 text-xs text-slate-500">
                                 @if ($startsAt)
                                     <div>Inicio: {{ $startsAt->format('d/m/Y H:i') }}</div>
                                 @endif
@@ -159,19 +162,20 @@
                         </div>
                     </article>
                 @empty
-                    <div class="lg:col-span-3 backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-12 text-center">
+                    <div class="rounded-2xl border border-[#e5d9c3] bg-[#fbf7ed] p-12 text-center lg:col-span-3">
                         <div class="text-slate-700 text-5xl mb-4">🎉</div>
-                        <h4 class="text-xl font-bold text-white mb-2">No hay eventos</h4>
-                        <p class="text-slate-400 text-sm">Regresa pronto para conocer las próximas actividades.</p>
+                        <h4 class="mb-2 text-xl font-bold text-slate-900">No hay eventos</h4>
+                        <p class="text-sm text-slate-500">Regresa pronto para conocer las próximas actividades.</p>
                     </div>
                 @endforelse
             </div>
         </div>
 
-        <div class="text-center backdrop-blur-xl bg-gradient-to-br from-blue-600/10 to-yellow-400/10 border border-white/10 rounded-2xl p-6">
-            <p class="text-slate-200">"Nuestra cultura es el alma de nuestro pueblo. Cada tradición, cada canto, cada historia compartida fortalece nuestra identidad."</p>
-            <p class="text-xs text-slate-400 mt-2">— Sabiduría ancestral de Yascual</p>
+        <div class="rounded-2xl border border-[#d7dfd1] bg-[#e8ede5] p-6 text-center">
+            <p class="text-slate-700">"Nuestra cultura es el alma de nuestro pueblo. Cada tradición, cada canto, cada historia compartida fortalece nuestra identidad."</p>
+            <p class="mt-2 text-xs text-slate-500">— Sabiduría ancestral de Yascual</p>
         </div>
+      </div>
     </section>
 
     <script>

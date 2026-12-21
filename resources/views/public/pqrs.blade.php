@@ -1,6 +1,8 @@
 @extends('public.layout')
 
 @section('title', 'PQRS')
+@section('meta_title', 'PQRS del Resguardo Indígena de Yascual')
+@section('meta_description', 'Presenta peticiones, quejas, reclamos y sugerencias ante el Resguardo Indígena de Yascual.')
 
 @section('content')
     <section class="bg-slate-50 border-t border-slate-200">

@@ -1,31 +1,57 @@
 @extends('public.layout')
 
 @section('title', 'Historia')
+@section('meta_title', 'Historia del Resguardo Indígena de Yascual')
+@section('meta_description', 'Conoce la historia, las autoridades tradicionales y los lugares sagrados del Resguardo Indígena de Yascual en Nariño.')
 
 @push('head')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         .sacred-card {
-            background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.95));
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            border-radius: 1rem;
+            position: relative;
+            background: #fffaf0;
+            border: 1px solid #e8ddc8;
+            color: #0f172a;
+            border-radius: 1.25rem;
             overflow: hidden;
-            transition: transform .2s ease, box-shadow .2s ease;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        .sacred-card::before {
+            position: absolute;
+            inset: 0 0 auto;
+            height: 3px;
+            background: linear-gradient(90deg, #1d4ed8, #d6a64f, #15803d);
+            content: '';
+            z-index: 1;
         }
 
         .sacred-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 18px 35px rgba(2, 6, 23, .45);
+            transform: translateY(-5px);
+            border-color: #d7c49f;
+            box-shadow: 0 20px 36px rgba(15, 23, 42, .14);
         }
 
         .sacred-image {
-            transition: transform .2s ease;
+            transition: transform .45s ease;
             transform-origin: center;
             cursor: zoom-in;
         }
 
+        .sacred-card:hover .sacred-image {
+            transform: scale(1.04);
+        }
+
         .sacred-image:active {
             transform: scale(1.08);
+        }
+
+        .history-info-card {
+            border: 1px solid #e8ddc8;
+            border-radius: 1rem;
+            background: #fffaf0;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
         }
 
         .map-overlay {
@@ -52,10 +78,10 @@
             width: 100%;
             max-width: 34rem;
             border-radius: 1rem;
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            background: #0f172a;
-            color: #e2e8f0;
-            box-shadow: 0 25px 70px rgba(2, 6, 23, .7);
+            border: 1px solid #e8ddc8;
+            background: #fffaf0;
+            color: #0f172a;
+            box-shadow: 0 25px 70px rgba(2, 6, 23, .35);
             transform: translateY(15px) scale(.98);
             transition: transform .3s ease;
             overflow: hidden;
@@ -66,24 +92,32 @@
         }
 
         .leaflet-container {
-            background: #0b1220 !important;
+            background: #e9e1d3 !important;
         }
     </style>
 @endpush
 
 @section('content')
-    <section class="bg-slate-950 text-white">
-        <div class="max-w-6xl mx-auto px-6 py-14 space-y-10">
-            <div class="text-center">
-                <h1 class="text-3xl md:text-4xl font-bold">Historia y Lugares Sagrados</h1>
-                <p class="mt-3 text-slate-300 max-w-3xl mx-auto">Explora sitios representativos del territorio. Al presionar en <strong>Mapa</strong> se despliega una ruta real por carretera desde 6975+2R Túquerres, con distancia y tiempo estimado.</p>
-                <a href="{{ route('public.juegos') }}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-semibold text-slate-900 transition hover:bg-yellow-300 focus:outline-none focus:ring-4 focus:ring-yellow-200/70">
-                    Conoce los juegos del Resguardo
-                    <span aria-hidden="true">→</span>
-                </a>
-            </div>
+    <section class="relative overflow-hidden border-b border-[#e5d9c3] bg-gradient-to-b from-[#eee3cf] via-[#f5efe3] to-[#eee9dd] text-slate-900">
+        <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-emerald-200/30 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-amber-200/50 blur-3xl" aria-hidden="true"></div>
+        <div class="relative mx-auto max-w-6xl space-y-9 px-6 py-12 md:py-14">
+            <header class="mx-auto max-w-3xl text-center">
+                <p class="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-blue-800">Memoria · Territorio · Identidad</p>
+                <h1 class="text-3xl font-black tracking-tight text-slate-900 md:text-4xl">Historia y lugares sagrados</h1>
+                <div class="mx-auto mt-4 h-1 w-20 rounded-full bg-gradient-to-r from-blue-700 via-amber-500 to-emerald-700"></div>
+            </header>
 
-            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" id="sacred-grid"></div>
+            <div class="rounded-[1.75rem] border border-[#e5d9c3] bg-[#f9f4e9]/90 p-4 shadow-[0_18px_50px_rgba(76,58,32,0.10)] backdrop-blur-sm sm:p-6">
+                <div class="mb-5 flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-lg" aria-hidden="true">⌖</span>
+                    <div>
+                        <h2 class="font-bold text-slate-900">Lugares para recordar y visitar</h2>
+                        <p class="text-sm text-slate-500">Selecciona un lugar para ver la ruta.</p>
+                    </div>
+                </div>
+                <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" id="sacred-grid"></div>
+            </div>
         </div>
     </section>
 
@@ -92,40 +126,41 @@
             <div class="px-5 pt-5 pb-3 flex items-start justify-between">
                 <div>
                     <h3 id="mapTitle" class="text-lg font-semibold">Cómo llegar</h3>
-                    <p id="mapSubtitle" class="text-sm text-slate-400 mt-1">Cargando ruta...</p>
+                    <p id="mapSubtitle" class="mt-1 text-sm text-slate-500">Cargando ruta...</p>
                 </div>
-                <button id="mapClose" class="h-8 w-8 rounded-full border border-slate-700 text-slate-300 hover:bg-red-500 hover:text-white hover:border-red-500">✕</button>
+                <button id="mapClose" class="h-8 w-8 rounded-full border border-slate-300 text-slate-600 hover:border-red-500 hover:bg-red-500 hover:text-white">✕</button>
             </div>
 
-            <div class="px-5 pb-3 text-sm text-slate-300">
-                <span class="font-medium text-emerald-400" id="fromPoint">Yascual, Nariño</span>
+            <div class="px-5 pb-3 text-sm text-slate-600">
+                <span class="font-medium text-emerald-700" id="fromPoint">Tu ubicación actual</span>
                 <span class="mx-2 text-slate-500">→</span>
-                <span class="font-medium text-rose-400" id="toPoint">Destino</span>
+                <span class="font-medium text-rose-600" id="toPoint">Destino</span>
             </div>
+            <p class="px-5 pb-3 text-xs leading-5 text-slate-500">Para trazar la ruta se solicitará tu ubicación y se enviará a OSRM para calcular el recorrido.</p>
 
-            <div class="mx-4 rounded-xl overflow-hidden border border-slate-700 relative">
+            <div class="relative mx-4 overflow-hidden rounded-xl border border-slate-300">
                 <div id="routeMap" class="h-64 w-full"></div>
-                <div id="mapLoading" class="absolute inset-0 bg-slate-900/80 flex items-center justify-center text-sm text-slate-300">Cargando ruta real por calles...</div>
-                <div class="absolute bottom-0 left-0 right-0 h-1 bg-slate-800"><div id="routeProgress" class="h-full w-0 bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-75"></div></div>
+                <div id="mapLoading" class="absolute inset-0 flex items-center justify-center bg-[#fffaf0]/95 text-sm text-slate-700">Cargando ruta real por calles...</div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-slate-200"><div id="routeProgress" class="h-full w-0 bg-gradient-to-r from-blue-600 to-amber-400 transition-all duration-75"></div></div>
             </div>
 
             <div class="grid grid-cols-3 gap-2 px-4 py-4 text-center">
-                <div class="rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2">
-                    <p class="text-[11px] uppercase tracking-wider text-slate-400">Distancia</p>
+                <div class="rounded-lg border border-[#e8ddc8] bg-[#f8f3e8] px-3 py-2">
+                    <p class="text-[11px] uppercase tracking-wider text-slate-500">Distancia</p>
                     <p id="chipDistance" class="font-semibold text-sm mt-1">—</p>
                 </div>
-                <div class="rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2">
-                    <p class="text-[11px] uppercase tracking-wider text-slate-400">Tiempo</p>
+                <div class="rounded-lg border border-[#e8ddc8] bg-[#f8f3e8] px-3 py-2">
+                    <p class="text-[11px] uppercase tracking-wider text-slate-500">Tiempo</p>
                     <p id="chipTime" class="font-semibold text-sm mt-1">—</p>
                 </div>
-                <div class="rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2">
-                    <p class="text-[11px] uppercase tracking-wider text-slate-400">Modo</p>
+                <div class="rounded-lg border border-[#e8ddc8] bg-[#f8f3e8] px-3 py-2">
+                    <p class="text-[11px] uppercase tracking-wider text-slate-500">Modo</p>
                     <p class="font-semibold text-sm mt-1">En auto</p>
                 </div>
             </div>
 
             <div class="px-4 pb-5 grid grid-cols-2 gap-2">
-                <button id="replayRoute" class="rounded-lg border border-slate-700 bg-slate-900/60 py-2.5 text-sm font-medium hover:bg-slate-800">▶ Ver ruta</button>
+                <button id="replayRoute" class="rounded-lg border border-slate-300 bg-slate-50 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">▶ Ver ruta</button>
                 <a id="openMaps" target="_blank" rel="noopener" class="rounded-lg bg-amber-400 text-slate-900 py-2.5 text-sm font-semibold text-center hover:brightness-110">Abrir en Maps</a>
             </div>
         </div>
@@ -134,30 +169,25 @@
 
 
 
-<div class="max-w-5xl mx-auto px-4 py-16">
-
-
-
-    <div class="grid gap-6">
-
-        @foreach($infos as $info)
-            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-6 shadow-md hover:shadow-lg transition">
-
-                <!-- Título -->
-                <h2 class="text-xl font-semibold text-teal-400 mb-2">
-                    {{ ucfirst($info->key) }}
-                </h2>
-
-                <!-- Contenido -->
-                <p class="text-gray-300 leading-relaxed">
-                    {!! nl2br(e($info->content)) !!}
-                </p>
-
+    @if ($infos->isNotEmpty())
+        <section class="border-t border-[#e5d9c3] bg-[#f5efe3]">
+            <div class="mx-auto max-w-5xl px-6 py-12 md:py-16">
+                <header class="mb-7">
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-blue-800">Nuestra memoria</p>
+                    <h2 class="mt-2 text-2xl font-black text-slate-900 md:text-3xl">Historia del Resguardo</h2>
+                    <p class="mt-2 max-w-2xl leading-6 text-slate-600">Relatos e información compartidos por nuestra comunidad.</p>
+                </header>
+                <div class="grid gap-5">
+                    @foreach($infos as $info)
+                        <article class="history-info-card p-5 sm:p-6">
+                            <h3 class="mb-2 text-lg font-bold text-slate-900">{{ ucfirst($info->key) }}</h3>
+                            <p class="leading-relaxed text-slate-600">{!! nl2br(e($info->content)) !!}</p>
+                        </article>
+                    @endforeach
+                </div>
             </div>
-        @endforeach
-
-    </div>
-</div>
+        </section>
+    @endif
 
 
     
@@ -166,7 +196,6 @@
 @push('scripts')
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        const ORIGIN = { name: '6975+2R Túquerres, Nariño', lat: 1.0889, lng: -77.6181 };
         const SACRED_PLACES = [
             {
                 id: 1,
@@ -175,8 +204,7 @@
                 desc: 'Territorio de memoria andina, con fuerte conexión espiritual y cultural para las comunidades de la región.',
                 img: "{{ asset('storage/images/par.jpeg') }}",
                 lat: 1.08878,
-                lng: -77.61831,
-                gmaps: 'https://www.google.com/maps/dir/1.21667,-77.6333/1.08878,-77.61831'
+                lng: -77.61831
             },
             {
                 id: 2,
@@ -184,9 +212,8 @@
                 name: 'Panesillo',
                 desc: 'Espacio natural de alta montaña, reconocido como sitio de contemplación y respeto por su valor espiritual.',
                 img: "{{ asset('storage/images/panecillo.jpg') }}",
-                lat: 1.0945,
-                lng: -77.705,
-                gmaps: 'https://www.google.com/maps/dir/1.21667,-77.6333/1.0945,-77.705'
+                lat: 1.2121688,
+                lng: -77.6398008
             },
             {
                 id: 3,
@@ -194,9 +221,9 @@
                 name: 'Agua Rusia',
                 desc: 'Lugar emblemático del sur de Nariño, visitado por su simbolismo cultural, espiritual e histórico.',
                 img: "{{ asset('storage/images/' . rawurlencode('WhatsApp Image 2024-11-26 at 10.37.01 PM.jpeg')) }}",
-                lat: 0.805,
-                lng: -77.586,
-                gmaps: 'https://www.google.com/maps/dir/1.21667,-77.6333/0.805,-77.586'
+                address: 'Corregimiento de Yascual, Nariño',
+                lat: 1.21665,
+                lng: -77.63328
             }
         ];
 
@@ -208,12 +235,13 @@
                 <div class="relative h-44 overflow-hidden">
                     <img src="${place.img}" alt="${place.name}" class="sacred-image h-full w-full object-cover" loading="lazy"
                         onerror="this.src='https://placehold.co/700x420/0f172a/94a3b8?text=${encodeURIComponent(place.name)}'" />
-                    <span class="absolute left-3 top-3 rounded-full bg-amber-400 text-slate-900 text-xs font-semibold px-3 py-1">${place.badge}</span>
+                    <span class="absolute left-3 top-3 rounded-full border border-white/70 bg-amber-300 px-3 py-1 text-xs font-bold text-slate-900 shadow-sm">${place.badge}</span>
                 </div>
                 <div class="p-4 space-y-3">
                     <h2 class="text-lg font-semibold">${place.name}</h2>
-                    <p class="text-sm text-slate-300">${place.desc}</p>
-                    <button class="map-btn w-full rounded-lg border border-slate-700 bg-slate-900/50 py-2.5 text-sm font-medium hover:border-amber-400 hover:bg-amber-400/10" data-id="${place.id}">Mapa</button>
+                    <p class="text-sm text-slate-600">${place.desc}</p>
+                    ${place.address ? `<p class="text-xs font-semibold text-slate-500">${place.address}</p>` : ''}
+                    <button class="map-btn w-full rounded-lg bg-blue-800 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-200" data-id="${place.id}">Ver ruta <span aria-hidden="true">→</span></button>
                 </div>
             `;
             grid.appendChild(card);
@@ -234,6 +262,7 @@
         let map = null;
         let aniFrame = null;
         let currentCoords = [];
+        let activeRouteRequest = 0;
 
         function ensureMap() {
             if (map) {
@@ -241,7 +270,7 @@
             }
 
             map = L.map('routeMap', { zoomControl: false, attributionControl: false });
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
                 maxZoom: 19,
                 subdomains: 'abcd'
             }).addTo(map);
@@ -268,6 +297,33 @@
                 distKm: (route.distance / 1000).toFixed(1),
                 mins: Math.round(route.duration / 60)
             };
+        }
+
+        function getCurrentLocation() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    reject(new Error('Tu navegador no permite obtener la ubicación. Usa un navegador compatible para trazar la ruta.'));
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    ({ coords }) => resolve({
+                        name: 'Tu ubicación actual',
+                        lat: coords.latitude,
+                        lng: coords.longitude
+                    }),
+                    (error) => {
+                        const messages = {
+                            1: 'No se autorizó el acceso a tu ubicación. Permítelo en el navegador para trazar la ruta.',
+                            2: 'No se pudo determinar tu ubicación. Inténtalo de nuevo en un momento.',
+                            3: 'La ubicación tardó demasiado en responder. Inténtalo de nuevo.'
+                        };
+
+                        reject(new Error(messages[error.code] || 'No se pudo obtener tu ubicación.'));
+                    },
+                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+                );
+            });
         }
 
         function animateRoute(coords) {
@@ -333,21 +389,46 @@
         }
 
         async function openMapModal(place) {
+            const requestId = ++activeRouteRequest;
             mapTitle.textContent = place.name;
-            mapSubtitle.textContent = `Desde ${ORIGIN.name}`;
-            fromPoint.textContent = ORIGIN.name;
+            mapSubtitle.textContent = 'Solicitando permiso para usar tu ubicación...';
+            fromPoint.textContent = 'Tu ubicación actual';
             toPoint.textContent = place.name;
             chipDistance.textContent = '…';
             chipTime.textContent = '…';
-            openMaps.href = `https://www.google.com/maps/dir/${ORIGIN.lat},${ORIGIN.lng}/${place.lat},${place.lng}`;
+            openMaps.removeAttribute('href');
 
-            mapLoading.textContent = 'Cargando ruta real por calles...';
+            mapLoading.textContent = 'Obteniendo tu ubicación...';
             mapLoading.style.display = 'flex';
 
             overlay.classList.add('open');
             document.body.style.overflow = 'hidden';
 
             await new Promise(resolve => setTimeout(resolve, 120));
+            if (requestId !== activeRouteRequest) {
+                return;
+            }
+
+            let origin;
+            try {
+                origin = await getCurrentLocation();
+            } catch (error) {
+                if (requestId !== activeRouteRequest) {
+                    return;
+                }
+
+                mapSubtitle.textContent = 'No se pudo obtener la ubicación.';
+                mapLoading.textContent = error.message;
+                console.error(error);
+                return;
+            }
+            if (requestId !== activeRouteRequest) {
+                return;
+            }
+
+            mapSubtitle.textContent = `Desde ${origin.name}`;
+            fromPoint.textContent = origin.name;
+            openMaps.href = `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${encodeURIComponent(place.address || `${place.lat},${place.lng}`)}&travelmode=driving`;
 
             ensureMap();
             map.invalidateSize();
@@ -359,7 +440,11 @@
             });
 
             try {
-                const { coords, distKm, mins } = await fetchOSRMRoute(ORIGIN.lat, ORIGIN.lng, place.lat, place.lng);
+                const { coords, distKm, mins } = await fetchOSRMRoute(origin.lat, origin.lng, place.lat, place.lng);
+                if (requestId !== activeRouteRequest) {
+                    return;
+                }
+
                 currentCoords = coords;
 
                 chipDistance.textContent = `${distKm} km`;
@@ -368,20 +453,29 @@
                 const startIcon = L.divIcon({ html: '<div style="width:22px;height:22px;border-radius:9999px;background:#34d399;border:2px solid #fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">A</div>', className: '', iconSize: [22, 22], iconAnchor: [11, 11] });
                 const endIcon = L.divIcon({ html: '<div style="width:22px;height:22px;border-radius:9999px;background:#f43f5e;border:2px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">B</div>', className: '', iconSize: [22, 22], iconAnchor: [11, 11] });
 
-                L.marker([ORIGIN.lat, ORIGIN.lng], { icon: startIcon }).addTo(map).bindPopup(`<b>${ORIGIN.name}</b><br><small style="color:#94a3b8">Punto de inicio</small>`);
+                L.marker([origin.lat, origin.lng], { icon: startIcon }).addTo(map).bindPopup(`<b>${origin.name}</b><br><small style="color:#64748b">Punto de inicio</small>`);
                 L.marker([place.lat, place.lng], { icon: endIcon }).addTo(map).bindPopup(`<b>${place.name}</b><br><small style="color:#94a3b8">Destino</small>`).openPopup();
 
                 map.fitBounds(L.latLngBounds(coords), { padding: [30, 30], animate: false });
                 mapLoading.style.display = 'none';
 
-                setTimeout(() => animateRoute(coords), 250);
+                setTimeout(() => {
+                    if (requestId === activeRouteRequest && overlay.classList.contains('open')) {
+                        animateRoute(coords);
+                    }
+                }, 250);
             } catch (error) {
-                mapLoading.innerHTML = '<span class="text-rose-400 px-4 text-center">No se pudo cargar la ruta. Verifica tu conexión a internet.</span>';
+                if (requestId !== activeRouteRequest) {
+                    return;
+                }
+
+                mapLoading.textContent = 'No se pudo calcular la ruta. Verifica tu conexión e inténtalo de nuevo.';
                 console.error(error);
             }
         }
 
         function closeMapModal() {
+            activeRouteRequest++;
             overlay.classList.remove('open');
             document.body.style.overflow = '';
             routeProgress.style.width = '0%';

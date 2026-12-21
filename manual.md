@@ -15,10 +15,8 @@ Las páginas públicas no requieren iniciar sesión.
 | Inicio | `/` | Presenta el sitio, muestra el carrusel vigente y los próximos eventos. |
 | Cultura | `/cultura` | Presenta contenidos culturales, el himno con reproductor de audio y la agenda de eventos. |
 | Historia | `/historia` | Muestra información institucional editable y lugares sagrados con mapas o rutas. |
-| Juegos | `/juegos` | Presenta las actividades culturales disponibles. |
-| Crucigrama | `/juegos/crucigrama` | Ofrece un crucigrama cultural con cinco niveles, pistas y progreso guardado en el navegador. |
 | Contactos | `/contactos` | Muestra el directorio, enlaces para llamar, ubicación general y horario de atención. |
-| Proyectos | `/proyectos` | Presenta información de proyectos comunitarios y contenidos e imágenes asociados. |
+| Autoridades y comunidad | `/proyectos` | Presenta las autoridades vigentes y conserva los periodos anteriores como memorias consultables. |
 | Galería | `/galeria` | Muestra imágenes cargadas al sitio y permite buscar por texto y filtrar por evento. Incluye una sección visual de Facebook sin importación automática. |
 | Documentos | `/documentos` | Permite buscar y filtrar documentos institucionales por categoría y descargar sus archivos. |
 | PQRS | `/pqrs` | Permite enviar peticiones, quejas, reclamos y sugerencias. |
@@ -79,6 +77,14 @@ Presenta conteos de usuarios, documentos, eventos y PQRS, actividad administrati
 
 Las categorías y documentos existentes se pueden administrar desde el panel. Las acciones de creación, edición o eliminación están sujetas a permisos.
 
+### Contactos
+
+En **Contactos**, el administrador puede agregar y actualizar el nombre, cargo, teléfono y orden de aparición de cada persona. Desmarca **Mostrar en la página pública** para ocultar un contacto; el registro permanece en la base de datos y se puede volver a activar. El directorio público muestra solo los contactos activos.
+
+### Autoridades y comunidad
+
+En **Autoridades y comunidad**, el administrador registra con anticipación el nuevo gobernador, la Corporación y la Guardia Indígena, y define la fecha y hora oficial del cambio. Hasta entonces, el nuevo periodo queda pendiente y la página pública mantiene visibles las autoridades vigentes. Al llegar el momento, el equipo nuevo aparece con el diseño elegido y el anterior pasa automáticamente a ser un álbum publicado al final de la página. Los periodos pueden editarse o eliminarse desde el panel. El formulario ofrece tres diseños y una previsualización que muestra solo las secciones con fotos seleccionadas. El gobernador admite hasta dos fotos, incluida la portada; la Corporación y la Guardia Indígena admiten hasta tres cada una. Al reemplazar fotos, deja vacío el campo de las secciones que quieras conservar; también puedes marcar fotos actuales para retirarlas. Los archivos de imágenes cargadas se borran al reemplazarlas o retirarlas, pero las imágenes compartidas del periodo inicial 2026 se conservan.
+
 ### Eventos
 
 Registra el título, descripción, lugar y fecha de inicio. La fecha de finalización es opcional. Los eventos futuros pueden aparecer en Inicio y en la agenda de Cultura; los eventos también pueden relacionarse con imágenes.
@@ -135,7 +141,7 @@ El scheduler de Laravel incluye tareas horarias para podar registros antiguos de
 
 Los archivos públicos usan el disco `public` de Laravel. De forma predeterminada, la raíz es `storage/app/public`; el entorno puede cambiarla con `PUBLIC_DISK_ROOT`. Las rutas de imágenes y elementos de carrusel se guardan como rutas relativas y Laravel genera las URL públicas. Cambiar la raíz no mueve por sí mismo los archivos ya existentes.
 
-El proyecto tiene soporte para metadatos SEO, datos estructurados de la organización, `public/robots.txt` y `public/sitemap.xml`. El sitemap debe mantenerse en concordancia con las páginas públicas.
+El proyecto tiene soporte para metadatos SEO, datos estructurados de la organización, `public/robots.txt` y `/sitemap.xml`. Laravel genera el sitemap con las rutas públicas y los álbumes guardados.
 
 ## 5. Tecnología y requisitos
 

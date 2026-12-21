@@ -6,7 +6,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
-                        <img src="{{ asset('img/logo.png') }}" alt="Logo" class="block h-9 w-auto" />
+                        <img src="{{ asset('resguardo_de_yascual.png') }}" alt="Logo del Resguardo Indígena de Yascual" class="block h-9 w-auto" />
                     </a>
                 </div>
 

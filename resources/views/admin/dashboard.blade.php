@@ -112,6 +112,12 @@
                 <a href="{{ route('admin.events') }}" class="flex items-center gap-3 p-4 rounded-lg border border-rose-100 bg-white/70 hover:border-rose-300 hover:bg-rose-50 transition-all">
                     <span class="text-sm font-medium text-gray-700">Eventos</span>
                 </a>
+                <a href="{{ route('admin.contacts.index') }}" class="flex items-center gap-3 p-4 rounded-lg border border-rose-100 bg-white/70 hover:border-rose-300 hover:bg-rose-50 transition-all">
+                    <span class="text-sm font-medium text-gray-700">Contactos</span>
+                </a>
+                <a href="{{ route('admin.project-albums.index') }}" class="flex items-center gap-3 p-4 rounded-lg border border-rose-100 bg-white/70 hover:border-rose-300 hover:bg-rose-50 transition-all">
+                    <span class="text-sm font-medium text-gray-700">Autoridades y comunidad</span>
+                </a>
                 <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 p-4 rounded-lg border border-rose-100 bg-white/70 hover:border-rose-300 hover:bg-rose-50 transition-all">
                     <span class="text-sm font-medium text-gray-700">Usuarios</span>
                 </a>

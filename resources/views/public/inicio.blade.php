@@ -165,19 +165,15 @@
             </template>
     @endif
 
-    <section class="bg-gradient-to-r from-[#0b3c5d] via-[#35536a] to-[#9aa0a6]">
+    <section class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600">
         <div class="max-w-7xl mx-auto px-6 py-12">
             <div class="min-h-[420px] lg:min-h-[520px] grid grid-cols-1 lg:grid-cols-[1fr_1.5fr] gap-10 items-center">
                 <div class="max-w-xl text-white">
                     <h1 class="text-3xl lg:text-5xl font-bold leading-tight">Resguardo Indígena de Yascual</h1>
                     <p class="mt-4 text-white/85 text-base lg:text-lg">Gobierno propio, identidad cultural y trabajo comunitario.</p>
-                    <a href="{{ route('public.juegos') }}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-bold text-slate-900 shadow-lg transition hover:bg-yellow-300 focus:outline-none focus:ring-4 focus:ring-yellow-200/70">
-                        Explorar juegos
-                        <span aria-hidden="true">→</span>
-                    </a>
                 </div>
                 <div id="home-puzzle-stage" class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl shadow-black/30">
-                    <img src="{{ asset('uploads/images/IMG_20240716_105512178.jpg') }}" alt="Cabildo Indígena de Yascual" class="puzzle-image w-full h-[360px] lg:h-[520px] object-cover">
+                    <img src="{{ asset('uploads/images/IMG_20240716_105512178.jpg') }}" alt="Territorio y comunidad del Resguardo Indígena de Yascual, Nariño" class="puzzle-image w-full h-[360px] lg:h-[520px] object-cover">
                     <div class="puzzle-layer pointer-events-none absolute inset-0 z-10 grid grid-cols-4 grid-rows-4" aria-hidden="true">
                         @for ($row = 0; $row < 4; $row++)
                             @for ($column = 0; $column < 4; $column++)
@@ -188,15 +184,15 @@
                         @endfor
                     </div>
                     <div class="absolute top-4 right-4 z-30 rounded-3xl bg-slate-950/80 border border-white/10 p-3 backdrop-blur-xl shadow-2xl shadow-slate-950/30">
-                        <img src="{{ asset('img/logo.png') }}" alt="Logo Cabildo" class="h-16 w-16 object-contain" />
+                        <img src="{{ asset('resguardo_de_yascual.png') }}" alt="Logo oficial del Resguardo Indígena de Yascual" class="h-16 w-16 object-contain" />
                     </div>
-                    <div class="absolute inset-0 z-20 bg-gradient-to-r from-transparent via-transparent to-[#0b3c5d]/50 rounded-[2rem] pointer-events-none"></div>
+                    <div class="absolute inset-0 z-20 bg-gradient-to-r from-transparent via-transparent to-slate-900/30 rounded-[2rem] pointer-events-none"></div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="bg-gradient-to-r from-[#0b3c5d] via-[#35536a] to-[#9aa0a6]">
+    <section class="bg-slate-100">
         <div class="max-w-7xl mx-auto px-6 lg:px-8 pb-12">
             @if ($carousel)
                 <button
@@ -225,7 +221,7 @@
             @endif
             <div class="flex items-center justify-between gap-4 mb-6">
                 <div>
-                    <h2 class="text-2xl font-black text-white">Próximos eventos</h2>
+                    <h2 class="text-2xl font-black text-slate-900">Próximos eventos</h2>
                 </div>
             </div>
 
@@ -234,21 +230,21 @@
                     @php
                         $startsAt = $event->starts_at ? \Illuminate\Support\Carbon::parse($event->starts_at) : null;
                     @endphp
-                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-sm">
                         <div class="font-semibold">{{ $event->title }}</div>
-                        <div class="text-sm text-white/80">
+                        <div class="text-sm text-slate-600">
                             @if ($startsAt)
                                 {{ $startsAt->format('d/m/Y H:i') }}
                             @else
                                 Sin fecha
                             @endif
                         </div>
-                        <div class="text-sm text-white/80">
+                        <div class="text-sm text-slate-600">
                             {{ $event->location ?: 'Lugar por confirmar' }}
                         </div>
                     </div>
                 @empty
-                    <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white/70">
+                    <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-500 shadow-sm">
                         No hay eventos próximos.
                     </div>
                 @endforelse

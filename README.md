@@ -9,10 +9,8 @@ Sitio web institucional para compartir información del Resguardo Indígena de Y
 | Inicio | `/` | Presentación institucional, carrusel programado de portada y próximos eventos. |
 | Cultura | `/cultura` | Himno del Resguardo con reproductor de audio, historia, territorio, tradiciones, lengua ancestral y agenda cultural. |
 | Historia | `/historia` | Información institucional editable y lugares sagrados con mapas y rutas. |
-| Juegos | `/juegos` | Catálogo de actividades culturales; incluye el crucigrama del Resguardo y espacios para próximos juegos. |
-| Crucigrama | `/juegos/crucigrama` | Crucigrama cultural con cinco niveles, pistas y progreso guardado en el navegador. |
 | Contactos | `/contactos` | Directorio de funcionarios, enlaces para llamar, ubicación general y horario de atención. |
-| Proyectos | `/proyectos` | Información sobre desarrollo comunitario, preservación cultural, protección del territorio, liderazgo, Corporación y Guardia Indígena. Incluye imágenes y contenidos asociados a eventos de proyectos. |
+| Autoridades y comunidad | `/proyectos` | Muestra las autoridades vigentes y conserva automáticamente los periodos anteriores como memorias consultables. |
 | Galería | `/galeria` | Separa las fotografías publicadas en el sitio del espacio preparado para integrar publicaciones de Facebook; permite buscar y filtrar las imágenes del sitio. La integración con Facebook está en progreso (15 %) y aún no trae ni publica contenido automáticamente. |
 | Documentos | `/documentos` | Repositorio de documentos institucionales PDF, con categorías, búsqueda, filtros y descarga. |
 | PQRS | `/pqrs` | Formulario público para enviar peticiones, quejas, reclamos y sugerencias. |
@@ -26,7 +24,7 @@ Las páginas públicas comparten navegación, identidad visual, información de 
 
 1. Abre `/login` e inicia sesión con una cuenta activa.
 2. Si tu cuenta tiene rol de administrador, entra al **Panel** desde el menú de usuario. También puedes abrir `/admin/panel`.
-3. Usa el menú lateral para ir a Documentos, Eventos, Imágenes, Carruseles, PQRS o Información cultural.
+3. Usa el menú lateral para ir a Contactos, Autoridades y comunidad, Documentos, Eventos, Imágenes, Carruseles, PQRS o Información cultural.
 4. Super Admin también dispone de **Usuarios** y **Auditoría**. Las opciones visibles dependen del rol y los permisos de la cuenta.
 
 Guarda los cambios desde el formulario de cada sección. El sitio público refleja el contenido según las reglas descritas abajo; si no ves un cambio, vuelve a cargar la página.
@@ -36,6 +34,8 @@ Guarda los cambios desde el formulario de cada sección. El sitio público refle
 - **Organizar documentos:** primero entra a **Categorías** y crea una categoría. Luego ve a **Documentos**, selecciona esa categoría, escribe el título y la descripción, carga el PDF y pulsa **Subir documento**. Los PDF aparecen en la página pública **Documentos** y se pueden descargar.
 - **Publicar imágenes:** ve a **Imágenes**, agrega un título descriptivo y una descripción, selecciona una fecha si corresponde y, opcionalmente, relaciona la imagen con un evento. Carga la imagen principal y, si lo necesitas, hasta dos imágenes adicionales. Pulsa **Subir imagen**. El nombre de cada archivo nuevo se genera a partir del título; si editas una imagen ya publicada y quieres cambiar su nombre, vuelve a cargar el archivo. Las imágenes pueden aparecer en **Galería** y en las secciones relacionadas con su evento.
 - **Crear un evento:** en **Eventos**, completa el título, descripción, lugar y fecha de inicio. La fecha de finalización es opcional. Al pulsar **Crear evento**, los eventos futuros se muestran en la portada y en la agenda de **Cultura**. Puedes editar sus datos desde la lista o eliminarlos.
+- **Administrar Contactos:** abre **Contactos** en el panel para agregar o modificar nombre, cargo, teléfono y orden. Desmarca **Mostrar en la página pública** para ocultar a una persona sin borrar su registro.
+- **Programar autoridades por periodo:** abre **Autoridades y comunidad**, registra el nuevo equipo y define la fecha y hora oficial de inicio. El cambio queda pendiente y oculto hasta esa fecha. Al llegar, el nuevo equipo aparece automáticamente en la página con el diseño elegido y el periodo anterior pasa a ser un álbum publicado al final de la página; ambos periodos se pueden editar o eliminar desde el panel. El formulario permite elegir uno de tres diseños y previsualizarlos con las fotos seleccionadas. Cada gobernador admite dos fotos contando la portada; Corporación y Guardia admiten hasta tres cada una. Cargar fotos nuevas reemplaza las fotos anteriores de esa sección; dejar el campo vacío las conserva. También puedes marcar fotos actuales para retirarlas. Al reemplazar o retirar imágenes cargadas se borran sus archivos; las imágenes compartidas del periodo 2026 se conservan.
 - **Administrar carruseles de Inicio:** consulta la siguiente sección antes de cargar una promoción o cambiar sus fechas.
 - **Editar la información de Historia:** abre **Info cultural**, crea o modifica la clave y su contenido y guarda los cambios. Revisa **Historia** para confirmar el resultado.
 
@@ -180,7 +180,7 @@ Los seeders de desarrollo contienen usuarios y contraseñas predeterminadas. No 
 
 ## Imágenes y documentos
 
-Los archivos cargados se guardan mediante el disco público de Laravel. Los documentos se ofrecen para descarga desde el repositorio; las imágenes pueden aparecer en la galería, la sección Cultura, Proyectos y eventos según sus asociaciones y ubicación.
+Los archivos cargados se guardan mediante el disco público de Laravel. Los documentos se ofrecen para descarga desde el repositorio; las imágenes pueden aparecer en la galería, la sección Cultura, Autoridades y comunidad y eventos según sus asociaciones y ubicación.
 
 En la tabla `images`, un registro puede tener una imagen principal y dos imágenes adicionales. La galería pública permite buscar imágenes y filtrarlas por evento.
 
@@ -190,7 +190,7 @@ En la tabla `images`, un registro puede tener una imagen principal y dos imágen
 - La portada tiene como título principal **“Resguardo Indígena de Yascual | Yascual, Nariño, Colombia”**.
 - El layout público incluye datos estructurados JSON-LD para la organización.
 - `public/robots.txt` permite rastrear las páginas públicas, excluye rutas privadas conocidas y anuncia el sitemap.
-- `public/sitemap.xml` enumera las páginas públicas principales. Debe mantenerse actualizado si cambian las rutas y enviarse desde Google Search Console.
+- `/sitemap.xml` se genera desde Laravel con las páginas públicas y los álbumes guardados; refleja los periodos añadidos desde el panel.
 
 Estos elementos facilitan que los buscadores comprendan y presenten el sitio, pero no garantizan aparecer en la primera posición. La indexación y el posicionamiento dependen también del contenido, la competencia, la autoridad, la calidad técnica y el tiempo de rastreo.
 

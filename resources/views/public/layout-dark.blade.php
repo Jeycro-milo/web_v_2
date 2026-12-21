@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
+    <link rel="icon" type="image/png" sizes="357x497" href="{{ asset('resguardo_de_yascual.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('resguardo_de_yascual.png') }}">
     <title>@yield('title', 'Documentos') · {{ config('app.name', 'Resguardo Indígena de Yascual') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -15,7 +16,7 @@
                     <div class="relative group">
                         <div class="absolute inset-0 bg-blue-500 rounded-2xl blur-xl opacity-75 group-hover:opacity-100 transition"></div>
                         <div class="relative w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl flex items-center justify-center shadow-2xl overflow-hidden">
-                            <img src="{{ asset('img/logo.png') }}" alt="Logo" class="w-12 h-12 object-contain" />
+                            <img src="{{ asset('resguardo_de_yascual.png') }}" alt="Logo del Resguardo Indígena de Yascual" class="w-12 h-12 object-contain" />
                         </div>
                     </div>
                     <div>
@@ -29,7 +30,7 @@
                     <a href="{{ route('public.cultura') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.cultura') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">Cultura</a>
                     <a href="{{ route('public.historia') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.historia') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">Historia</a>
                     <a href="{{ route('public.contactos') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.contactos') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">Contactos</a>
-                    <a href="{{ route('public.proyectos') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.proyectos') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">Proyectos</a>
+                    <a href="{{ route('public.proyectos') }}" class="flex items-center gap-2 whitespace-nowrap px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.proyectos*') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">Autoridades</a>
                     <a href="{{ route('public.galeria') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.galeria') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">Galería</a>
                     <a href="{{ route('public.pqrs') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.pqrs') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">PQRS</a>
                     <a href="{{ route('public.documentos') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.documentos') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">Dependencia</a>

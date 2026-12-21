@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CarouselController;
+use App\Http\Controllers\Admin\ContactController;
+use App\Http\Controllers\Admin\ProjectAlbumController;
 use App\Http\Controllers\Admin\UserRoleController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AuditLogController;
@@ -12,11 +14,14 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\PqrsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SitemapController;
 use App\Models\DocumentCategory;
 use App\Models\AuditLog;
+use App\Models\Contact;
 use App\Models\Document;
 use App\Models\Event;
 use App\Models\Image;
+use App\Models\ProjectAlbum;
 use App\Models\Pqrs;
 use App\Models\User;
 use App\Models\CulturalInfo;
@@ -55,16 +60,6 @@ Route::get('/historia', function () {
     ]);
 })->name('public.historia');
 
-Route::get('/juegos', function () {
-    return view('public.juegos');
-})->name('public.juegos');
-
-Route::get('/juegos/crucigrama', function () {
-    return response()->file(base_path('resources/games/crucigrama.html'));
-})->name('public.juegos.crucigrama');
-
-
-
 Route::get('/cultura', function () {
     return view('public.cultura', [
         'events' => Event::query()->with('images')->latest()->get(),
@@ -72,7 +67,13 @@ Route::get('/cultura', function () {
 })->name('public.cultura');
 
 Route::get('/contactos', function () {
-    return view('public.contactos');
+    return view('public.contactos', [
+        'contactos' => Contact::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(),
+    ]);
 })->name('public.contactos');
 
 Route::get('/galeria', function () {
@@ -112,12 +113,39 @@ Route::get('/proyectos', function () {
             ->take(6)
             ->get();
     });
+    $now = now();
+    $albums = ProjectAlbum::query()
+        ->visibleAt($now)
+        ->with('images')
+        ->orderByDesc('starts_at')
+        ->orderByDesc('year')
+        ->get();
+    $currentAlbumId = ProjectAlbum::currentAt($now)?->id;
+    $currentAlbum = $albums->firstWhere('id', $currentAlbumId);
+    $archivedAlbums = $albums
+        ->reject(fn (ProjectAlbum $album) => $album->id === $currentAlbumId)
+        ->values();
 
     return view('public.proyectos', [
         'heroImage' => $projectImages->first(),
-        'images' => $projectImages,
+        'currentAlbum' => $currentAlbum,
+        'projectAlbums' => $archivedAlbums,
     ]);
 })->name('public.proyectos');
+
+Route::get('/proyectos/{year}', function (int $year) {
+    $album = ProjectAlbum::query()
+        ->visibleAt()
+        ->with('images')
+        ->where('year', $year)
+        ->firstOrFail();
+
+    return view('public.proyectos-album', [
+        'album' => $album,
+    ]);
+})->whereNumber('year')->name('public.proyectos.album');
+
+Route::get('/sitemap.xml', SitemapController::class)->name('public.sitemap');
 
 Route::redirect('/eventos', '/cultura', 301);
 
@@ -176,6 +204,13 @@ Route::middleware(['auth', 'role:admin,super_admin', 'active'])->group(function 
     Route::patch('/admin/carruseles/{carousel}/toggle', [CarouselController::class, 'toggle'])->name('admin.carousels.toggle');
     Route::patch('/admin/carruseles/{carousel}/schedule', [CarouselController::class, 'updateSchedule'])->name('admin.carousels.schedule');
     Route::delete('/admin/carruseles/{carousel}', [CarouselController::class, 'destroy'])->name('admin.carousels.destroy');
+    Route::resource('admin/contacts', ContactController::class)
+        ->only(['index', 'store', 'update'])
+        ->names('admin.contacts');
+    Route::get('/admin/albumes-comunidad', [ProjectAlbumController::class, 'index'])->name('admin.project-albums.index');
+    Route::post('/admin/albumes-comunidad', [ProjectAlbumController::class, 'store'])->name('admin.project-albums.store');
+    Route::put('/admin/albumes-comunidad/{projectAlbum}', [ProjectAlbumController::class, 'update'])->name('admin.project-albums.update');
+    Route::delete('/admin/albumes-comunidad/{projectAlbum}', [ProjectAlbumController::class, 'destroy'])->name('admin.project-albums.destroy');
 
     Route::get('/admin/panel', function () {
         return view('admin.dashboard', [

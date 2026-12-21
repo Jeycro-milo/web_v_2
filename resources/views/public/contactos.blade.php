@@ -1,18 +1,10 @@
 @extends('public.layout')
 
 @section('title', 'Contactos')
+@section('meta_title', 'Contactos del Resguardo Indígena de Yascual')
+@section('meta_description', 'Comunícate con las autoridades y dependencias del Resguardo Indígena de Yascual en Providencia, Nariño.')
 
 @section('content')
-    @php
-        $contactos = [
-            ['iniciales' => 'JC', 'cargo' => 'Gobernador', 'nombre' => 'Jeisson Chalpartar', 'telefono' => '310 743 4494', 'tel' => '+573107434494'],
-            ['iniciales' => 'EG', 'cargo' => 'Secretario', 'nombre' => 'Esteban Getial', 'telefono' => '323 361 9773', 'tel' => '+573233619773'],
-            ['iniciales' => 'WS', 'cargo' => 'Tesorero', 'nombre' => 'Willian Sanchez', 'telefono' => '312 732 5381', 'tel' => '+573127325381'],
-            ['iniciales' => 'JA', 'cargo' => 'Secretario de Educación y Cultura', 'nombre' => 'Jhonatan Altamirano', 'telefono' => '315 815 8361', 'tel' => '+573158158361'],
-            ['iniciales' => 'VB', 'cargo' => 'Secretaria de Salud', 'nombre' => 'Viviana Benavides', 'telefono' => '320 745 4675', 'tel' => '+573207454675'],
-        ];
-    @endphp
-
     <section class="bg-slate-100 text-slate-800">
         <div class="h-2 bg-[repeating-linear-gradient(90deg,#0b3c5d_0px,#0b3c5d_14px,#35536a_14px,#35536a_24px,#9aa0a6_24px,#9aa0a6_34px,#35536a_34px,#35536a_44px)]"></div>
 
@@ -30,17 +22,17 @@
 
             <div class="space-y-3">
                 @foreach ($contactos as $contacto)
-                    <a href="tel:{{ $contacto['tel'] }}" class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white flex items-center gap-0 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-900/10">
+                    <a href="tel:{{ $contacto->telephone_link }}" class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white flex items-center gap-0 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-900/10">
                         <span class="self-stretch w-1.5 bg-gradient-to-b from-[#0b3c5d] to-[#35536a] transition-all group-hover:w-2"></span>
 
-                        <span class="mx-4 sm:mx-5 size-12 sm:size-14 rounded-full border-2 border-blue-900/15 bg-blue-50 flex items-center justify-center font-serif font-bold text-lg text-[#0b3c5d] transition group-hover:bg-[#0b3c5d] group-hover:text-white">{{ $contacto['iniciales'] }}</span>
+                        <span class="mx-4 sm:mx-5 size-12 sm:size-14 rounded-full border-2 border-blue-900/15 bg-blue-50 flex items-center justify-center font-serif font-bold text-lg text-[#0b3c5d] transition group-hover:bg-[#0b3c5d] group-hover:text-white">{{ $contacto->initials }}</span>
 
                         <span class="py-4 sm:py-5 flex-1 min-w-0">
-                            <span class="inline-flex items-center rounded-md bg-orange-50 px-2 py-0.5 text-[11px] sm:text-xs tracking-[0.12em] uppercase font-bold text-orange-700 border border-orange-200">{{ $contacto['cargo'] }}</span>
-                            <span class="block font-serif text-xl sm:text-2xl text-slate-800 leading-tight">{{ $contacto['nombre'] }}</span>
+                            <span class="inline-flex items-center rounded-md bg-orange-50 px-2 py-0.5 text-[11px] sm:text-xs tracking-[0.12em] uppercase font-bold text-orange-700 border border-orange-200">{{ $contacto->position }}</span>
+                            <span class="block font-serif text-xl sm:text-2xl text-slate-800 leading-tight">{{ $contacto->name }}</span>
                             <span class="mt-1 inline-flex items-center gap-1.5 text-sm text-slate-500 font-semibold">
                                 <svg class="size-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 3.07 9.8 19.79 19.79 0 0 1 .22 1.18 2 2 0 0 1 2.22 0h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L6.91 7.09a16 16 0 0 0 6 6l.56-.56a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                                {{ $contacto['telefono'] }}
+                                {{ $contacto->phone }}
                             </span>
                         </span>
 

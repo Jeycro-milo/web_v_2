@@ -9,35 +9,14 @@ class JuegosTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_games_page_lists_the_available_and_upcoming_games(): void
+    public function test_games_are_not_published_in_public_routes(): void
     {
-        $response = $this->get(route('public.juegos'));
-
-        $response->assertOk()
-            ->assertSee('Crucigrama cultural')
-            ->assertSee('Memoria ancestral')
-            ->assertSee('Trivia cultural')
-            ->assertSee('Sopa de letras')
-            ->assertSee(route('public.juegos.crucigrama'));
+        $this->get('/juegos')->assertNotFound();
+        $this->get('/juegos/crucigrama')->assertNotFound();
     }
 
-    public function test_home_and_history_link_to_the_games_catalog(): void
+    public function test_game_file_is_retained_for_future_activation(): void
     {
-        $this->get(route('public.inicio'))
-            ->assertOk()
-            ->assertSee(route('public.juegos'));
-
-        $this->get(route('public.historia'))
-            ->assertOk()
-            ->assertSee(route('public.juegos'));
-    }
-
-    public function test_cultural_crossword_is_available(): void
-    {
-        $response = $this->get(route('public.juegos.crucigrama'));
-
-        $response->assertOk();
-
         $game = file_get_contents(base_path('resources/games/crucigrama.html'));
 
         $this->assertStringContainsString('Crucigrama del Resguardo Indígena de Yascual', $game);

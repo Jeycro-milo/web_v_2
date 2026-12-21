@@ -6,7 +6,9 @@
         @endphp
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
+        <link rel="icon" type="image/png" sizes="357x497" href="{{ asset('resguardo_de_yascual.png') }}">
+        <link rel="shortcut icon" type="image/png" href="{{ asset('resguardo_de_yascual.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('resguardo_de_yascual.png') }}">
         <title>@yield('meta_title', trim($__env->yieldContent('title', 'Inicio').' | Resguardo Indígena de Yascual'))</title>
         <meta name="description" content="@yield('meta_description', 'Sitio oficial del Resguardo Indígena de Yascual, en Nariño, Colombia. Consulta su historia, cultura, proyectos, eventos, documentos y servicios comunitarios.')">
         <meta name="robots" content="index, follow">
@@ -17,17 +19,21 @@
         <meta property="og:title" content="@yield('meta_title', trim($__env->yieldContent('title', 'Inicio').' | Resguardo Indígena de Yascual'))">
         <meta property="og:description" content="@yield('meta_description', 'Sitio oficial del Resguardo Indígena de Yascual, en Nariño, Colombia. Consulta su historia, cultura, proyectos, eventos, documentos y servicios comunitarios.')">
         <meta property="og:url" content="@yield('canonical_url', $canonicalUrl)">
-        <meta property="og:image" content="{{ asset('uploads/images/IMG_20240716_105512178.jpg') }}">
+        <meta property="og:image" content="{{ asset('resguardo_de_yascual.png') }}">
+        <meta property="og:image:alt" content="Logo del Resguardo Indígena de Yascual">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="@yield('meta_title', trim($__env->yieldContent('title', 'Inicio').' | Resguardo Indígena de Yascual'))">
         <meta name="twitter:description" content="@yield('meta_description', 'Sitio oficial del Resguardo Indígena de Yascual, en Nariño, Colombia. Consulta su historia, cultura, proyectos, eventos, documentos y servicios comunitarios.')">
-        <meta name="twitter:image" content="{{ asset('uploads/images/IMG_20240716_105512178.jpg') }}">
+        <meta name="twitter:image" content="{{ asset('resguardo_de_yascual.png') }}">
+        <meta name="twitter:image:alt" content="Logo del Resguardo Indígena de Yascual">
         @php
             $organizationSchema = [
                 '@context' => 'https://schema.org',
                 '@type' => 'Organization',
                 'name' => 'Resguardo Indígena de Yascual',
                 'url' => config('app.url'),
+                'logo' => asset('resguardo_de_yascual.png'),
+                'image' => asset('resguardo_de_yascual.png'),
                 'description' => 'Organización indígena del territorio de Yascual, Nariño, Colombia.',
                 'address' => [
                     '@type' => 'PostalAddress',
@@ -43,26 +49,25 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('head')
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-slate-100">
-        <header class="backdrop-blur-xl bg-slate-900/80 border-b border-slate-700/60 sticky top-0 z-50">
-                <div class="w-full px-0">
-                        <div class="flex items-center justify-between h-24">
-                                <div class="flex items-center space-x-3">
+<body class="min-h-screen bg-slate-50 text-slate-900">
+        <header class="sticky top-0 z-50 border-b border-slate-700/70 bg-slate-900/95 backdrop-blur-xl">
+                <div class="w-full px-3 sm:px-6 lg:px-8">
+                        <div class="flex min-h-20 items-center justify-between gap-3 sm:h-24">
+                                <div class="flex min-w-0 items-center space-x-3">
                                         <div class="relative">
-                                                <img src="{{ asset('img/logo.png') }}" alt="Logo" class="w-14 h-14 object-contain" />
+                                                <img src="{{ asset('resguardo_de_yascual.png') }}" alt="Logo del Resguardo Indígena de Yascual" class="h-11 w-11 shrink-0 object-contain sm:h-14 sm:w-14" />
                                         </div>
-                                        <div>
-                                                <p class="text-lg font-bold text-white" style="text-shadow: 1px 1px 2px black;">Resguardo Indígena de Yascual</p>
+                                        <div class="min-w-0">
+                                                <p class="max-w-[210px] text-sm font-bold leading-tight text-white sm:max-w-none sm:text-lg" style="text-shadow: 1px 1px 2px black;">Resguardo Indígena de Yascual</p>
                                         </div>
                                 </div>
 
-                                <nav class="hidden md:flex items-center space-x-2 text-sm">
+                                <nav class="hidden 2xl:flex items-center space-x-1 text-sm">
                                         <a href="{{ route('public.inicio') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.inicio') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">Inicio</a>
                                         <a href="{{ route('public.cultura') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.cultura') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">Cultura</a>
                                         <a href="{{ route('public.historia') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.historia') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">Historia</a>
-                                        <a href="{{ route('public.juegos') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.juegos*') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">Juegos</a>
                                         <a href="{{ route('public.contactos') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.contactos') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">Contactos</a>
-                                        <a href="{{ route('public.proyectos') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.proyectos') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">Proyectos</a>
+                                        <a href="{{ route('public.proyectos') }}" class="flex items-center gap-2 whitespace-nowrap px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.proyectos*') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">Autoridades</a>
                                         <a href="{{ route('public.galeria') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.galeria') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">Galería</a>
                                         <a href="{{ route('public.pqrs') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.pqrs') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">PQRS</a>
                                         <a href="{{ route('public.documentos') }}" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all {{ request()->routeIs('public.documentos') ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50' : 'text-slate-300 hover:text-white hover:bg-white/5' }}" style="text-shadow: 1px 1px 2px black;">Documentos</a>
@@ -109,14 +114,48 @@
                                                 @endif
                                         @endauth
                                 </nav>
+                                <button type="button" id="mobile-menu-button" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300 2xl:hidden" aria-controls="mobile-menu" aria-expanded="false" aria-label="Abrir menú de navegación">
+                                        <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+                                        </svg>
+                                </button>
                         </div>
+                        <nav id="mobile-menu" class="hidden border-t border-slate-700/70 pb-4 pt-3 2xl:hidden" aria-label="Navegación principal">
+                                <div class="grid gap-1 sm:grid-cols-2">
+                                        <a href="{{ route('public.inicio') }}" class="rounded-lg px-4 py-3 text-sm font-semibold {{ request()->routeIs('public.inicio') ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-white/10' }}">Inicio</a>
+                                        <a href="{{ route('public.cultura') }}" class="rounded-lg px-4 py-3 text-sm font-semibold {{ request()->routeIs('public.cultura') ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-white/10' }}">Cultura</a>
+                                        <a href="{{ route('public.historia') }}" class="rounded-lg px-4 py-3 text-sm font-semibold {{ request()->routeIs('public.historia') ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-white/10' }}">Historia</a>
+                                        <a href="{{ route('public.contactos') }}" class="rounded-lg px-4 py-3 text-sm font-semibold {{ request()->routeIs('public.contactos') ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-white/10' }}">Contactos</a>
+                                        <a href="{{ route('public.proyectos') }}" class="rounded-lg px-4 py-3 text-sm font-semibold {{ request()->routeIs('public.proyectos*') ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-white/10' }}">Autoridades y comunidad</a>
+                                        <a href="{{ route('public.galeria') }}" class="rounded-lg px-4 py-3 text-sm font-semibold {{ request()->routeIs('public.galeria') ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-white/10' }}">Galería</a>
+                                        <a href="{{ route('public.pqrs') }}" class="rounded-lg px-4 py-3 text-sm font-semibold {{ request()->routeIs('public.pqrs') ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-white/10' }}">PQRS</a>
+                                        <a href="{{ route('public.documentos') }}" class="rounded-lg px-4 py-3 text-sm font-semibold {{ request()->routeIs('public.documentos') ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-white/10' }}">Documentos</a>
+                                        <a href="{{ route('public.documentos', ['category' => 'secretaria-educacion']) }}" class="rounded-lg px-4 py-3 text-sm text-slate-300 hover:bg-white/10">Secretaría de Educación</a>
+                                        <a href="{{ route('public.documentos', ['category' => 'secretaria-general']) }}" class="rounded-lg px-4 py-3 text-sm text-slate-300 hover:bg-white/10">Secretaría General</a>
+                                        <a href="{{ route('public.documentos', ['category' => 'secretaria-agricultura']) }}" class="rounded-lg px-4 py-3 text-sm text-slate-300 hover:bg-white/10">Secretaría de Agricultura</a>
+                                        <a href="{{ route('public.documentos', ['category' => 'secretaria-planeacion']) }}" class="rounded-lg px-4 py-3 text-sm text-slate-300 hover:bg-white/10">Secretaría de Planeación</a>
+                                        <a href="{{ route('public.documentos', ['category' => 'secretaria-salud']) }}" class="rounded-lg px-4 py-3 text-sm text-slate-300 hover:bg-white/10">Secretaría de Salud</a>
+                                        @auth
+                                                <a href="{{ route('profile.edit') }}" class="rounded-lg px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Perfil de {{ auth()->user()->name }}</a>
+                                                <a href="{{ route('admin.panel') }}" class="rounded-lg px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Panel de administración</a>
+                                                <form method="POST" action="{{ route('logout') }}" class="sm:col-span-2">
+                                                        @csrf
+                                                        <button type="submit" class="w-full rounded-lg px-4 py-3 text-left text-sm font-semibold text-red-200 hover:bg-white/10">Finalizar sesión</button>
+                                                </form>
+                                        @else
+                                                <a href="{{ route('login') }}" class="rounded-lg px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10">Ingresar</a>
+                                                @if (Route::has('register'))
+                                                        <a href="{{ route('register') }}" class="rounded-lg px-4 py-3 text-sm font-semibold text-amber-200 hover:bg-white/10">Registrarse</a>
+                                                @endif
+                                        @endauth
+                                </div>
+                        </nav>
                 </div>
         </header>
 
-        <div class="pointer-events-none fixed inset-x-0 top-0 h-96 overflow-hidden">
-            <div class="absolute left-0 top-10 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"></div>
-            <div class="absolute right-0 top-28 h-72 w-96 rounded-full bg-amber-400/10 blur-3xl"></div>
-            <div class="absolute inset-x-0 top-40 mx-auto h-px w-4/5 bg-white/10 blur-sm"></div>
+        <div class="pointer-events-none fixed inset-x-0 top-0 h-96 overflow-hidden" aria-hidden="true">
+            <div class="absolute left-0 top-10 h-72 w-72 rounded-full bg-sky-600/5 blur-3xl"></div>
+            <div class="absolute right-0 top-28 h-72 w-96 rounded-full bg-emerald-500/5 blur-3xl"></div>
         </div>
 
     <main class="relative z-10">
@@ -127,7 +166,7 @@
         <div class="mx-auto grid max-w-7xl gap-10 px-6 py-10 sm:px-8 lg:grid-cols-[1fr_0.8fr_1.2fr] lg:gap-12">
                 <section>
                         <div class="flex items-center gap-3">
-                                <img src="{{ asset('img/logo.png') }}" alt="Logo del Resguardo Indígena de Yascual" class="h-12 w-12 object-contain" loading="lazy">
+                                <img src="{{ asset('resguardo_de_yascual.png') }}" alt="Logo del Resguardo Indígena de Yascual" class="h-12 w-12 object-contain" loading="lazy">
                                 <h2 class="text-base font-bold text-white">Resguardo Indígena de Yascual</h2>
                         </div>
                         <p class="mt-4 max-w-sm text-sm leading-6 text-slate-400">Este sitio fue creado para acercar a la comunidad a la información institucional, la memoria cultural y los servicios del Resguardo Indígena de Yascual.</p>
@@ -180,6 +219,25 @@
         const userMenu = document.getElementById('user-menu');
         const dependenciesButton = document.getElementById('dependencies-button');
         const dependenciesMenu = document.getElementById('dependencies-menu');
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        if (mobileMenuButton && mobileMenu) {
+            mobileMenuButton.addEventListener('click', () => {
+                const isOpen = mobileMenuButton.getAttribute('aria-expanded') === 'true';
+                mobileMenuButton.setAttribute('aria-expanded', String(!isOpen));
+                mobileMenuButton.setAttribute('aria-label', isOpen ? 'Abrir menú de navegación' : 'Cerrar menú de navegación');
+                mobileMenu.classList.toggle('hidden', isOpen);
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    mobileMenuButton.setAttribute('aria-expanded', 'false');
+                    mobileMenuButton.setAttribute('aria-label', 'Abrir menú de navegación');
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        }
 
         if (userMenuButton && userMenu) {
             userMenuButton.addEventListener('click', (event) => {
