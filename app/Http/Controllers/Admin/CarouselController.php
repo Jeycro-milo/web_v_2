@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Carousel;
+use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,10 @@ use Throwable;
 
 class CarouselController extends Controller
 {
+    public function __construct(private readonly ImageUploadService $imageUploadService)
+    {
+    }
+
     public function index(): View
     {
         return view('admin.carousels', [
@@ -49,9 +54,22 @@ class CarouselController extends Controller
 
                 foreach ($validated['items'] as $position => $item) {
                     $file = $request->file("items.{$position}.file");
-                    $path = $file->store('carousels', 'public');
-                    if (! $path) {
-                        throw new \RuntimeException('No se pudo guardar uno de los archivos del carrusel.');
+                    $mediaType = Str::startsWith((string) $file->getMimeType(), 'video/') ? 'video' : 'image';
+                    $dimensions = null;
+
+                    if ($mediaType === 'image') {
+                        $dimensions = $this->imageUploadService->store(
+                            $file,
+                            'carousels',
+                            $carousel->name,
+                            "items.{$position}.file"
+                        );
+                        $path = $dimensions['path'];
+                    } else {
+                        $path = $file->store('carousels', 'public');
+                        if (! $path) {
+                            throw new \RuntimeException('No se pudo guardar uno de los archivos del carrusel.');
+                        }
                     }
 
                     $storedPaths[] = $path;
@@ -59,9 +77,11 @@ class CarouselController extends Controller
                     $carousel->items()->create([
                         'file_path' => $path,
                         'original_name' => Str::limit($file->getClientOriginalName(), 255, ''),
-                        'media_type' => Str::startsWith((string) $file->getMimeType(), 'video/') ? 'video' : 'image',
+                        'media_type' => $mediaType,
                         'duration_seconds' => $item['duration_seconds'],
                         'position' => count($storedPaths) - 1,
+                        'width' => $dimensions['width'] ?? null,
+                        'height' => $dimensions['height'] ?? null,
                     ]);
                 }
             });

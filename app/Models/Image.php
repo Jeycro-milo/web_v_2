@@ -19,10 +19,17 @@ class Image extends Model
     protected $fillable = [
         'event_id',
         'title',
+        'alt_text',
         'description',
         'file_path',
         'file_path_2',
         'file_path_3',
+        'width',
+        'height',
+        'width_2',
+        'height_2',
+        'width_3',
+        'height_3',
         'published_at',
         'uploaded_by',
     ];
@@ -43,12 +50,10 @@ class Image extends Model
             return null;
         }
         
-        // Si la ruta comienza con uploads/, es una imagen pública
         if (str_starts_with($filePath, 'uploads/')) {
             return '/' . $filePath;
         }
-        
-        // Si no, usar Storage
-        return \Illuminate\Support\Facades\Storage::url($filePath);
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($filePath);
     }
 }

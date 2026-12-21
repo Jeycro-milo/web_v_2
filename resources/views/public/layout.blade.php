@@ -13,19 +13,19 @@
         <meta name="description" content="@yield('meta_description', 'Sitio oficial del Resguardo Indígena de Yascual, en Nariño, Colombia. Consulta su historia, cultura, proyectos, eventos, documentos y servicios comunitarios.')">
         <meta name="robots" content="index, follow">
         <link rel="canonical" href="@yield('canonical_url', $canonicalUrl)">
-        <meta property="og:type" content="website">
+        <meta property="og:type" content="@yield('og_type', 'website')">
         <meta property="og:locale" content="es_CO">
         <meta property="og:site_name" content="Resguardo Indígena de Yascual">
         <meta property="og:title" content="@yield('meta_title', trim($__env->yieldContent('title', 'Inicio').' | Resguardo Indígena de Yascual'))">
         <meta property="og:description" content="@yield('meta_description', 'Sitio oficial del Resguardo Indígena de Yascual, en Nariño, Colombia. Consulta su historia, cultura, proyectos, eventos, documentos y servicios comunitarios.')">
         <meta property="og:url" content="@yield('canonical_url', $canonicalUrl)">
-        <meta property="og:image" content="{{ asset('resguardo_de_yascual.png') }}">
-        <meta property="og:image:alt" content="Logo del Resguardo Indígena de Yascual">
+        <meta property="og:image" content="@yield('meta_image', asset('resguardo_de_yascual.png'))">
+        <meta property="og:image:alt" content="@yield('meta_image_alt', 'Logo del Resguardo Indígena de Yascual')">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="@yield('meta_title', trim($__env->yieldContent('title', 'Inicio').' | Resguardo Indígena de Yascual'))">
         <meta name="twitter:description" content="@yield('meta_description', 'Sitio oficial del Resguardo Indígena de Yascual, en Nariño, Colombia. Consulta su historia, cultura, proyectos, eventos, documentos y servicios comunitarios.')">
-        <meta name="twitter:image" content="{{ asset('resguardo_de_yascual.png') }}">
-        <meta name="twitter:image:alt" content="Logo del Resguardo Indígena de Yascual">
+        <meta name="twitter:image" content="@yield('meta_image', asset('resguardo_de_yascual.png'))">
+        <meta name="twitter:image:alt" content="@yield('meta_image_alt', 'Logo del Resguardo Indígena de Yascual')">
         @php
             $organizationSchema = [
                 '@context' => 'https://schema.org',

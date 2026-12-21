@@ -82,11 +82,29 @@
                 @endphp
                 <div class="group relative overflow-hidden rounded-2xl border border-[#e1dac9] bg-[#fffdf8] shadow-md shadow-slate-900/5 transition-all hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl">
                     <div class="relative h-56 overflow-hidden">
-                        <img
-                            src="{{ \App\Helpers\ImageHelper::url($image->file_path) }}"
-                            alt="{{ $image->title }}"
-                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        />
+                        @if ($image->event)
+                            <a href="{{ $image->event->public_url }}" aria-label="Ver evento: {{ $image->event->title }}">
+                                <img
+                                    src="{{ \App\Helpers\ImageHelper::url($image->file_path) }}"
+                                    alt="{{ $image->alt_text ?: $image->event->title }}"
+                                    width="{{ $image->width ?: 1200 }}"
+                                    height="{{ $image->height ?: 800 }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                />
+                            </a>
+                        @else
+                            <img
+                                src="{{ \App\Helpers\ImageHelper::url($image->file_path) }}"
+                                alt="{{ $image->alt_text ?: $image->title }}"
+                                width="{{ $image->width ?: 1200 }}"
+                                height="{{ $image->height ?: 800 }}"
+                                loading="lazy"
+                                decoding="async"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            />
+                        @endif
                     </div>
 
                     <div class="p-5">
@@ -99,8 +117,16 @@
                                 data-description="{{ $image->description ?? 'Sin descripción.' }}"
                                 data-date="{{ $displayDate?->format('d/m/Y') }}"
                                 data-main="{{ \App\Helpers\ImageHelper::url($image->file_path) }}"
+                                data-main-alt="{{ $image->alt_text ?: $image->event?->title ?: $image->title }}"
+                                data-main-width="{{ $image->width ?: 1200 }}"
+                                data-main-height="{{ $image->height ?: 800 }}"
                                 data-thumb1="{{ $image->file_path_2 ? \App\Helpers\ImageHelper::url($image->file_path_2) : \App\Helpers\ImageHelper::url($image->file_path) }}"
+                                data-thumb1-width="{{ $image->width_2 ?: $image->width ?: 1200 }}"
+                                data-thumb1-height="{{ $image->height_2 ?: $image->height ?: 800 }}"
                                 data-thumb2="{{ $image->file_path_3 ? \App\Helpers\ImageHelper::url($image->file_path_3) : \App\Helpers\ImageHelper::url($image->file_path) }}"
+                                data-thumb2-width="{{ $image->width_3 ?: $image->width ?: 1200 }}"
+                                data-thumb2-height="{{ $image->height_3 ?: $image->height ?: 800 }}"
+                                data-event-url="{{ $image->event?->public_url }}"
                             >
                                 <span>Ver</span>
                             </button>
@@ -114,10 +140,22 @@
                         @if($image->file_path_2 || $image->file_path_3)
                             <div class="mt-3 flex gap-2">
                                 @if($image->file_path_2)
-                                    <img src="{{ \App\Helpers\ImageHelper::url($image->file_path_2) }}" alt="{{ $image->title }}" class="h-12 w-16 rounded-md border border-[#e1dac9] object-cover">
+                                    @if ($image->event)
+                                        <a href="{{ $image->event->public_url }}">
+                                    @endif
+                                        <img src="{{ \App\Helpers\ImageHelper::url($image->file_path_2) }}" alt="{{ $image->alt_text ?: $image->event?->title ?: $image->title }}" width="{{ $image->width_2 ?: $image->width ?: 1200 }}" height="{{ $image->height_2 ?: $image->height ?: 800 }}" loading="lazy" decoding="async" class="h-12 w-16 rounded-md border border-[#e1dac9] object-cover">
+                                    @if ($image->event)
+                                    </a>
+                                    @endif
                                 @endif
                                 @if($image->file_path_3)
-                                    <img src="{{ \App\Helpers\ImageHelper::url($image->file_path_3) }}" alt="{{ $image->title }}" class="h-12 w-16 rounded-md border border-[#e1dac9] object-cover">
+                                    @if ($image->event)
+                                        <a href="{{ $image->event->public_url }}">
+                                    @endif
+                                        <img src="{{ \App\Helpers\ImageHelper::url($image->file_path_3) }}" alt="{{ $image->alt_text ?: $image->event?->title ?: $image->title }}" width="{{ $image->width_3 ?: $image->width ?: 1200 }}" height="{{ $image->height_3 ?: $image->height ?: 800 }}" loading="lazy" decoding="async" class="h-12 w-16 rounded-md border border-[#e1dac9] object-cover">
+                                    @if ($image->event)
+                                    </a>
+                                    @endif
                                 @endif
                             </div>
                         @endif
@@ -195,14 +233,14 @@
             <div class="grid lg:grid-cols-[1.4fr_1fr] gap-6">
                 <div class="space-y-4">
                     <div class="relative bg-slate-900/60 rounded-2xl border border-white/10 overflow-hidden">
-                        <img id="gallery-main" src="" alt="Fotografía ampliada de la Galería del Resguardo Indígena de Yascual" class="w-full h-[460px] object-contain bg-slate-900">
+                        <img id="gallery-main" src="" alt="Fotografía ampliada de la Galería del Resguardo Indígena de Yascual" width="1200" height="800" loading="lazy" decoding="async" class="w-full h-[460px] object-contain bg-slate-900">
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <button type="button" class="gallery-thumb rounded-xl overflow-hidden border-2 border-white/20 hover:border-blue-500 transition-all">
-                            <img id="gallery-thumb-1" src="" alt="Miniatura uno de la Galería del Resguardo Indígena de Yascual" class="w-full h-32 object-cover">
+                            <img id="gallery-thumb-1" src="" alt="Miniatura uno de la Galería del Resguardo Indígena de Yascual" width="1200" height="800" loading="lazy" decoding="async" class="w-full h-32 object-cover">
                         </button>
                         <button type="button" class="gallery-thumb rounded-xl overflow-hidden border-2 border-white/20 hover:border-blue-500 transition-all">
-                            <img id="gallery-thumb-2" src="" alt="Miniatura dos de la Galería del Resguardo Indígena de Yascual" class="w-full h-32 object-cover">
+                            <img id="gallery-thumb-2" src="" alt="Miniatura dos de la Galería del Resguardo Indígena de Yascual" width="1200" height="800" loading="lazy" decoding="async" class="w-full h-32 object-cover">
                         </button>
                     </div>
                 </div>
@@ -211,6 +249,7 @@
                     <h3 id="gallery-title" class="text-2xl font-bold text-white"></h3>
                     <div class="text-sm text-slate-400" id="gallery-date"></div>
                     <p id="gallery-description" class="text-sm text-slate-300 leading-relaxed"></p>
+                    <a id="gallery-event-link" href="#" class="hidden font-semibold text-amber-300 hover:text-amber-200">Ver página del evento <span aria-hidden="true" class="ml-1">→</span></a>
                 </div>
             </div>
         </div>
@@ -224,15 +263,24 @@
         const title = document.getElementById('gallery-title');
         const description = document.getElementById('gallery-description');
         const date = document.getElementById('gallery-date');
+        const eventLink = document.getElementById('gallery-event-link');
 
         document.querySelectorAll('.gallery-open').forEach((button) => {
             button.addEventListener('click', () => {
                 main.src = button.dataset.main;
-                main.alt = `${button.dataset.title} - Galería del Resguardo Indígena de Yascual`;
+                main.alt = button.dataset.mainAlt || button.dataset.title;
+                main.width = Number(button.dataset.mainWidth) || 1200;
+                main.height = Number(button.dataset.mainHeight) || 800;
                 thumb1.src = button.dataset.thumb1;
                 thumb2.src = button.dataset.thumb2;
-                thumb1.alt = `Miniatura uno de ${button.dataset.title}`;
-                thumb2.alt = `Miniatura dos de ${button.dataset.title}`;
+                thumb1.alt = button.dataset.mainAlt || button.dataset.title;
+                thumb2.alt = button.dataset.mainAlt || button.dataset.title;
+                thumb1.width = Number(button.dataset.thumb1Width) || 1200;
+                thumb1.height = Number(button.dataset.thumb1Height) || 800;
+                thumb2.width = Number(button.dataset.thumb2Width) || 1200;
+                thumb2.height = Number(button.dataset.thumb2Height) || 800;
+                eventLink.href = button.dataset.eventUrl || '#';
+                eventLink.classList.toggle('hidden', !button.dataset.eventUrl);
                 title.textContent = button.dataset.title;
                 description.textContent = button.dataset.description;
                 date.textContent = button.dataset.date || '';
@@ -249,8 +297,14 @@
         [thumb1, thumb2].forEach((thumb) => {
             thumb.parentElement.addEventListener('click', () => {
                 const current = main.src;
+                const currentWidth = main.width;
+                const currentHeight = main.height;
                 main.src = thumb.src;
+                main.width = thumb.width;
+                main.height = thumb.height;
                 thumb.src = current;
+                thumb.width = currentWidth;
+                thumb.height = currentHeight;
             });
         });
 

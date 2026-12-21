@@ -51,7 +51,7 @@
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h3 class="text-sm font-semibold text-gray-900">Imágenes y videos</h3>
-                        <p class="text-xs text-gray-500">JPG, PNG, WEBP, GIF, MP4, WEBM u OGV. Máximo 50 MB por archivo.</p>
+                        <p class="text-xs text-gray-500">Las imágenes se optimizan a un máximo de 1600 px de ancho. Los GIF, PNG y WebP animados se conservan; si superan ese ancho, redúcelos antes de subirlos. Videos: MP4, WEBM u OGV, hasta 50 MB.</p>
                     </div>
                     <button type="button" id="add-carousel-item"
                         class="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">
@@ -135,7 +135,7 @@
                     @foreach ($carousel->items as $item)
                         <div class="overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
                             @if ($item->media_type === 'image')
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->file_path) }}" alt="{{ $item->original_name }}" class="h-28 w-full object-cover">
+                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->file_path) }}" alt="{{ $item->original_name }}" width="{{ $item->width ?: 1200 }}" height="{{ $item->height ?: 800 }}" loading="lazy" decoding="async" class="h-28 w-full object-cover">
                             @else
                                 <video src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->file_path) }}" class="h-28 w-full bg-gray-900 object-contain" muted preload="metadata"></video>
                             @endif

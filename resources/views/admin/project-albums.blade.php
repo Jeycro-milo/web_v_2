@@ -54,6 +54,7 @@
         <div class="rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 via-white to-white p-6 shadow-sm">
             <h1 class="text-2xl font-semibold text-gray-900">Administrar autoridades por periodo</h1>
             <p class="mt-2 text-sm leading-6 text-gray-600">Registra con anticipación el próximo gobernador, la Corporación y la Guardia Indígena. Seguirán ocultos hasta la fecha de inicio; en ese momento aparecerán como las autoridades vigentes y el periodo anterior pasará automáticamente a la memoria histórica. Los periodos guardados se pueden editar o eliminar.</p>
+            <p class="mt-2 text-xs leading-5 text-gray-500">Las fotos se comprimen y se limitan a 1600 px de ancho. Las imágenes animadas se conservan; si superan ese ancho, redúcelas antes de subirlas.</p>
 
             @if (session('status'))
                 <div class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{{ session('status') }}</div>

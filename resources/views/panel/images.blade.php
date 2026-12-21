@@ -27,6 +27,10 @@
             </select>
             <input class="border rounded-md px-3 py-2" type="date" name="published_at">
             <input class="border rounded-md px-3 py-2" type="text" name="title" placeholder="Título" required>
+            <label class="grid gap-1 text-sm text-slate-700">
+                <span>Texto alternativo (opcional)</span>
+                <input class="border rounded-md px-3 py-2" type="text" name="alt_text" maxlength="255" placeholder="Si lo dejas vacío, se usará el título del evento">
+            </label>
             <textarea class="border rounded-md px-3 py-2" name="description" rows="3" placeholder="Descripción"></textarea>
             <input class="border rounded-md px-3 py-2" type="file" name="file" accept="image/*" required>
             <input class="border rounded-md px-3 py-2" type="file" name="file_2" accept="image/*">
@@ -54,7 +58,9 @@
                                 class="image-edit px-3 py-1.5 rounded-md border"
                                 data-action="{{ route('images.update', $image->id) }}"
                                 data-title="{{ $image->title }}"
+                                data-alt-text="{{ $image->alt_text }}"
                                 data-description="{{ $image->description }}"
+                                data-event="{{ $image->event_id }}"
                                 data-date="{{ $image->published_at }}"
                             >
                                 Modificar
@@ -82,8 +88,18 @@
             <form id="image-modal-form" class="grid gap-3" method="POST" action="" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
+                <select class="border rounded-md px-3 py-2" name="event_id" id="modal-event">
+                    <option value="">-- Selecciona un evento (opcional) --</option>
+                    @foreach($events as $event)
+                        <option value="{{ $event->id }}">{{ $event->title }}</option>
+                    @endforeach
+                </select>
                 <input class="border rounded-md px-3 py-2" type="date" name="published_at" id="modal-date">
                 <input class="border rounded-md px-3 py-2" type="text" name="title" id="modal-title" required>
+                <label class="grid gap-1 text-sm text-slate-700">
+                    <span>Texto alternativo</span>
+                    <input class="border rounded-md px-3 py-2" type="text" name="alt_text" id="modal-alt-text" maxlength="255">
+                </label>
                 <textarea class="border rounded-md px-3 py-2" name="description" rows="2" id="modal-description"></textarea>
                 <input class="border rounded-md px-3 py-2" type="file" name="file" accept="image/*">
                 <input class="border rounded-md px-3 py-2" type="file" name="file_2" accept="image/*">
@@ -100,15 +116,19 @@
         const modal = document.getElementById('image-modal');
         const form = document.getElementById('image-modal-form');
         const titleInput = document.getElementById('modal-title');
+        const altTextInput = document.getElementById('modal-alt-text');
         const descInput = document.getElementById('modal-description');
         const dateInput = document.getElementById('modal-date');
+        const eventSelect = document.getElementById('modal-event');
 
         document.querySelectorAll('.image-edit').forEach((button) => {
             button.addEventListener('click', () => {
                 form.action = button.dataset.action;
                 titleInput.value = button.dataset.title || '';
+                altTextInput.value = button.dataset.altText || '';
                 descInput.value = button.dataset.description || '';
                 dateInput.value = button.dataset.date || '';
+                eventSelect.value = button.dataset.event || '';
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             });

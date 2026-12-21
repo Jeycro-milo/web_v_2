@@ -12,12 +12,10 @@ class ImageHelper
             return null;
         }
         
-        // Si la ruta comienza con uploads/, es una imagen pública
         if (str_starts_with($filePath, 'uploads/')) {
             return '/' . $filePath;
         }
-        
-        // Si no, usar Storage
-        return Storage::url($filePath);
+
+        return Storage::disk('public')->url($filePath);
     }
 }

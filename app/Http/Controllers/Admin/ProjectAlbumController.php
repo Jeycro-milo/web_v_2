@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ProjectAlbum;
 use App\Models\ProjectAlbumImage;
 use App\Services\AuditLogger;
+use App\Services\ImageUploadService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,14 +16,17 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use RuntimeException;
+use Throwable;
 
 class ProjectAlbumController extends Controller
 {
     private const PERIOD_TIMEZONE = 'America/Bogota';
+
+    public function __construct(private readonly ImageUploadService $imageUploadService)
+    {
+    }
 
     public function index(): View
     {
@@ -48,30 +52,40 @@ class ProjectAlbumController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatedData($request);
-        $data['governor_photo'] = $this->storePhoto(
-            $request->file('governor_photo'),
-            $data['year'],
-            'portada'
-        );
+        $storedPaths = [];
 
-        $album = DB::transaction(function () use ($request, $data) {
-            $album = ProjectAlbum::query()->create(Arr::only($data, [
-                'year',
-                'starts_at',
-                'governor_name',
-                'governor_photo',
-                'governor_description',
-                'corporation_description',
-                'guard_description',
-                'layout',
-            ]));
+        try {
+            $cover = $this->storePhoto($request->file('governor_photo'), $data['year'], 'portada', 'governor_photo');
+            $storedPaths[] = $cover['path'];
+            $data['governor_photo'] = $cover['path'];
+            $data['governor_photo_width'] = $cover['width'];
+            $data['governor_photo_height'] = $cover['height'];
 
-            $this->appendPhotos($album, $request, 'governor_images', 'gobernador');
-            $this->appendPhotos($album, $request, 'corporation_images', 'corporation');
-            $this->appendPhotos($album, $request, 'guard_images', 'guardia');
+            $album = DB::transaction(function () use ($request, $data, &$storedPaths) {
+                $album = ProjectAlbum::query()->create(Arr::only($data, [
+                    'year',
+                    'starts_at',
+                    'governor_name',
+                    'governor_photo',
+                    'governor_photo_width',
+                    'governor_photo_height',
+                    'governor_description',
+                    'corporation_description',
+                    'guard_description',
+                    'layout',
+                ]));
 
-            return $album;
-        });
+                $this->appendPhotos($album, $request, 'governor_images', 'gobernador', $storedPaths);
+                $this->appendPhotos($album, $request, 'corporation_images', 'corporation', $storedPaths);
+                $this->appendPhotos($album, $request, 'guard_images', 'guardia', $storedPaths);
+
+                return $album;
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('public')->delete($storedPaths);
+
+            throw $exception;
+        }
 
         AuditLogger::log('project_album.created', $album);
 
@@ -87,47 +101,61 @@ class ProjectAlbumController extends Controller
             ? $projectAlbum->governor_photo
             : null;
 
+        $storedPaths = [];
         if ($request->hasFile('governor_photo')) {
-            $data['governor_photo'] = $this->storePhoto(
+            $cover = $this->storePhoto(
                 $request->file('governor_photo'),
                 $data['year'],
-                'portada'
+                'portada',
+                'governor_photo'
             );
+            $storedPaths[] = $cover['path'];
+            $data['governor_photo'] = $cover['path'];
+            $data['governor_photo_width'] = $cover['width'];
+            $data['governor_photo_height'] = $cover['height'];
         }
 
-        $obsoletePaths = DB::transaction(function () use ($request, $data, $projectAlbum, $previousCover) {
-            $projectAlbum->update(Arr::only($data, [
-                'year',
-                'starts_at',
-                'governor_name',
-                'governor_photo',
-                'governor_description',
-                'corporation_description',
-                'guard_description',
-                'layout',
-            ]));
+        try {
+            $obsoletePaths = DB::transaction(function () use ($request, $data, $projectAlbum, $previousCover, &$storedPaths) {
+                $projectAlbum->update(Arr::only($data, [
+                    'year',
+                    'starts_at',
+                    'governor_name',
+                    'governor_photo',
+                    'governor_photo_width',
+                    'governor_photo_height',
+                    'governor_description',
+                    'corporation_description',
+                    'guard_description',
+                    'layout',
+                ]));
 
-            $obsoletePaths = collect([$previousCover])->filter();
-            $obsoletePaths = $obsoletePaths
-                ->merge($this->replacePhotosIfUploaded($projectAlbum, $request, 'governor_images', 'gobernador'))
-                ->merge($this->replacePhotosIfUploaded($projectAlbum, $request, 'corporation_images', 'corporation'))
-                ->merge($this->replacePhotosIfUploaded($projectAlbum, $request, 'guard_images', 'guardia'));
+                $obsoletePaths = collect([$previousCover])->filter();
+                $obsoletePaths = $obsoletePaths
+                    ->merge($this->replacePhotosIfUploaded($projectAlbum, $request, 'governor_images', 'gobernador', $storedPaths))
+                    ->merge($this->replacePhotosIfUploaded($projectAlbum, $request, 'corporation_images', 'corporation', $storedPaths))
+                    ->merge($this->replacePhotosIfUploaded($projectAlbum, $request, 'guard_images', 'guardia', $storedPaths));
 
-            $imagesToRemove = $projectAlbum->images()
-                ->whereIn('id', $data['remove_images'] ?? [])
-                ->get();
+                $imagesToRemove = $projectAlbum->images()
+                    ->whereIn('id', $data['remove_images'] ?? [])
+                    ->get();
 
-            $obsoletePaths = $obsoletePaths
-                ->merge($imagesToRemove->pluck('file_path'))
-                ->unique()
-                ->values();
+                $obsoletePaths = $obsoletePaths
+                    ->merge($imagesToRemove->pluck('file_path'))
+                    ->unique()
+                    ->values();
 
-            if ($imagesToRemove->isNotEmpty()) {
-                $projectAlbum->images()->whereIn('id', $imagesToRemove->modelKeys())->delete();
-            }
+                if ($imagesToRemove->isNotEmpty()) {
+                    $projectAlbum->images()->whereIn('id', $imagesToRemove->modelKeys())->delete();
+                }
 
-            return $obsoletePaths;
-        });
+                return $obsoletePaths;
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('public')->delete($storedPaths);
+
+            throw $exception;
+        }
 
         $filesDeleted = $this->deleteManagedPhotos($obsoletePaths);
         AuditLogger::log('project_album.updated', $projectAlbum->refresh());
@@ -232,7 +260,8 @@ class ProjectAlbumController extends Controller
         ProjectAlbum $album,
         Request $request,
         string $input,
-        string $section
+        string $section,
+        array &$storedPaths
     ): void {
         $nextOrder = (int) ProjectAlbumImage::query()
             ->where('project_album_id', $album->id)
@@ -245,13 +274,16 @@ class ProjectAlbumController extends Controller
         ];
 
         foreach ($request->file($input, []) ?? [] as $index => $file) {
-            $path = $this->storePhoto($file, $album->year, $section);
+            $photo = $this->storePhoto($file, $album->year, $section, $input);
+            $storedPaths[] = $photo['path'];
 
             $album->images()->create([
                 'section' => $section,
-                'file_path' => $path,
+                'file_path' => $photo['path'],
                 'alt_text' => $altTexts[$section],
                 'sort_order' => $nextOrder + $index,
+                'width' => $photo['width'],
+                'height' => $photo['height'],
             ]);
         }
     }
@@ -260,7 +292,8 @@ class ProjectAlbumController extends Controller
         ProjectAlbum $album,
         Request $request,
         string $input,
-        string $section
+        string $section,
+        array &$storedPaths
     ): Collection {
         if (!$request->hasFile($input)) {
             return collect();
@@ -270,24 +303,19 @@ class ProjectAlbumController extends Controller
             ->where('section', $section)
             ->pluck('file_path');
         $album->images()->where('section', $section)->delete();
-        $this->appendPhotos($album, $request, $input, $section);
+        $this->appendPhotos($album, $request, $input, $section, $storedPaths);
 
         return $obsoletePaths;
     }
 
-    private function storePhoto(UploadedFile $file, int $year, string $section): string
+    private function storePhoto(UploadedFile $file, int $year, string $section, string $input): array
     {
-        $path = $file->storeAs(
+        return $this->imageUploadService->store(
+            $file,
             "project-albums/{$year}/{$section}",
-            Str::uuid().'.'.$file->extension(),
-            'public'
+            "{$year}-{$section}",
+            $input
         );
-
-        if ($path === false) {
-            throw new RuntimeException('No se pudo guardar una fotografía del álbum.');
-        }
-
-        return $path;
     }
 
     private function deleteManagedPhotos(iterable $filePaths): bool

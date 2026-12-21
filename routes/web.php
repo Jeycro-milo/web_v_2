@@ -12,6 +12,7 @@ use App\Http\Controllers\DocumentCategoryController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\ImageController;
+use App\Http\Controllers\PublicEventController;
 use App\Http\Controllers\PqrsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
@@ -149,6 +150,10 @@ Route::get('/sitemap.xml', SitemapController::class)->name('public.sitemap');
 
 Route::redirect('/eventos', '/cultura', 301);
 
+Route::get('/eventos/{event}/{slug?}', [PublicEventController::class, 'show'])
+    ->whereNumber('event')
+    ->name('public.events.show');
+
 Route::get('/documentos', function () {
     $search = request('q');
     $categoryId = request('category');
@@ -284,6 +289,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/panel/imagenes', function () {
         return view('panel.images', [
             'images' => Image::query()->latest()->take(9)->get(),
+            'events' => Event::query()->latest()->get(),
         ]);
     })->name('panel.images');
 });

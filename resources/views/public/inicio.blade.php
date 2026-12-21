@@ -87,7 +87,9 @@
                 'type' => $item->media_type,
                 'url' => \Illuminate\Support\Facades\Storage::disk('public')->url($item->file_path),
                 'duration' => $item->duration_seconds,
-                'name' => $item->original_name,
+                'name' => $carousel->name.' · '.$item->original_name,
+                'width' => $item->width,
+                'height' => $item->height,
                 'endsAt' => $carousel->ends_at?->toIso8601String(),
             ])->values();
         @endphp
@@ -127,7 +129,7 @@
                                 <template x-if="current === index">
                                     <div class="absolute inset-0 flex items-center justify-center">
                                         <template x-if="slide.type === 'image'">
-                                            <img :src="slide.url" :alt="slide.name" x-on:load="setAspect($event.target.naturalWidth, $event.target.naturalHeight)" class="h-full w-full object-contain" />
+                                            <img :src="slide.url" :alt="slide.name" :width="slide.width || 1200" :height="slide.height || 800" loading="lazy" decoding="async" x-on:load="setAspect($event.target.naturalWidth, $event.target.naturalHeight)" class="h-full w-full object-contain" />
                                         </template>
                                         <template x-if="slide.type === 'video'">
                                             <video :src="slide.url" autoplay muted loop playsinline controls x-on:loadedmetadata="setAspect($event.target.videoWidth, $event.target.videoHeight)" class="h-full w-full object-contain"></video>
@@ -206,7 +208,7 @@
                 >
                     <span class="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black/50">
                         <template x-if="slides[current].type === 'image'">
-                            <img :src="slides[current].url" :alt="slides[current].name" class="h-full w-full object-contain">
+                            <img :src="slides[current].url" :alt="slides[current].name" :width="slides[current].width || 1200" :height="slides[current].height || 800" loading="lazy" decoding="async" class="h-full w-full object-contain">
                         </template>
                         <template x-if="slides[current].type === 'video'">
                             <span class="text-2xl text-white" aria-hidden="true">▶</span>
@@ -230,8 +232,16 @@
                     @php
                         $startsAt = $event->starts_at ? \Illuminate\Support\Carbon::parse($event->starts_at) : null;
                     @endphp
-                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-sm">
-                        <div class="font-semibold">{{ $event->title }}</div>
+                    <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-sm md:flex-row md:items-center md:justify-between">
+                        <div class="flex items-center gap-3">
+                            @if ($event->images->isNotEmpty())
+                                @php($cover = $event->images->first())
+                                <a href="{{ $event->public_url }}" class="h-16 w-20 shrink-0 overflow-hidden rounded-lg" aria-label="Ver evento: {{ $event->title }}">
+                                    <img src="{{ \App\Helpers\ImageHelper::url($cover->file_path) }}" alt="{{ $cover->alt_text ?: $event->title }}" width="{{ $cover->width ?: 1200 }}" height="{{ $cover->height ?: 800 }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
+                                </a>
+                            @endif
+                            <a href="{{ $event->public_url }}" class="font-semibold hover:text-amber-800">{{ $event->title }}</a>
+                        </div>
                         <div class="text-sm text-slate-600">
                             @if ($startsAt)
                                 {{ $startsAt->format('d/m/Y H:i') }}

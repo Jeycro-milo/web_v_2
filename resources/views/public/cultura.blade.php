@@ -137,15 +137,17 @@
                     <article class="group relative overflow-hidden rounded-2xl border border-[#e5d9c3] bg-[#fbf7ed] shadow-sm transition-all hover:-translate-y-1 hover:border-emerald-400 hover:shadow-xl">
                         <div class="relative h-48 overflow-hidden">
                             @if ($cover)
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($cover->file_path) }}" alt="{{ $event->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                <a href="{{ $event->public_url }}" aria-label="Ver evento: {{ $event->title }}">
+                                    <img src="{{ \App\Helpers\ImageHelper::url($cover->file_path) }}" alt="{{ $cover->alt_text ?: $event->title }}" width="{{ $cover->width ?: 1200 }}" height="{{ $cover->height ?: 800 }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                </a>
                             @else
-                                <div class="w-full h-full bg-slate-800 flex items-center justify-center text-slate-500 text-3xl">📅</div>
+                                <a href="{{ $event->public_url }}" aria-label="Ver evento: {{ $event->title }}" class="w-full h-full bg-slate-800 flex items-center justify-center text-slate-500 text-3xl">📅</a>
                             @endif
                         </div>
 
                         <div class="p-5 space-y-3">
                             <div class="flex items-start justify-between gap-3">
-                                <h4 class="text-base font-bold text-slate-900">{{ $event->title }}</h4>
+                                <h4 class="text-base font-bold text-slate-900"><a href="{{ $event->public_url }}" class="hover:text-emerald-800">{{ $event->title }}</a></h4>
                                 <span class="text-xs px-3 py-1 bg-blue-600 text-white rounded-full font-semibold">Evento</span>
                             </div>
 
@@ -159,6 +161,7 @@
                                     <div>Ubicación: {{ $event->location }}</div>
                                 @endif
                             </div>
+                            <a href="{{ $event->public_url }}" class="inline-flex text-sm font-semibold text-emerald-800 hover:text-emerald-950">Ver evento <span aria-hidden="true" class="ml-1">→</span></a>
                         </div>
                     </article>
                 @empty

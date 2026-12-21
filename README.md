@@ -90,7 +90,7 @@ El panel requiere iniciar sesión. Las acciones disponibles dependen del rol (`a
 
 ## Requisitos
 
-- PHP 8.2 o superior con las extensiones requeridas por Laravel.
+- PHP 8.2 o superior con las extensiones requeridas por Laravel y GD habilitada para procesar imágenes.
 - Composer.
 - Node.js y npm.
 - MySQL/MariaDB u otra base de datos soportada por Laravel.
@@ -164,6 +164,8 @@ Los seeders de desarrollo contienen usuarios y contraseñas predeterminadas. No 
 - La portada muestra hasta diez eventos futuros, ordenados por fecha de inicio.
 - Cultura presenta la agenda de eventos registrados.
 - Los eventos pueden incluir fecha, ubicación, descripción e imágenes.
+- Cada evento tiene una página pública en `/eventos/{id}/{slug}`; las imágenes asociadas enlazan a ella y el slug se redirige a su versión canónica si cambia el título.
+- Las imágenes asociadas guardan texto alternativo (por defecto, el título del evento) y su nombre de archivo usa el slug del evento.
 
 ## Carruseles de portada
 
@@ -171,6 +173,7 @@ Los seeders de desarrollo contienen usuarios y contraseñas predeterminadas. No 
 - Cada carrusel tiene nombre, fecha y hora de inicio, y entre 1 y 20 archivos.
 - Formatos admitidos: JPG, JPEG, PNG, WEBP, GIF, MP4, WEBM y OGV.
 - Tamaño máximo: 50 MB por archivo. Duración por elemento: de 1 a 300 segundos.
+- Las imágenes se redimensionan a un máximo de 1600 px de ancho y se comprimen con GD. Los videos no se modifican. Las animaciones GIF, PNG y WebP se conservan sin reescribir; si superan 1600 px de ancho, hay que reducirlas antes de subirlas. Un GIF estático se guarda como PNG.
 - La hora se elige en la zona horaria local del navegador y el formulario la envía en UTC.
 - En la portada se muestra automáticamente el carrusel habilitado que ya llegó a su hora de inicio y tiene elementos. Si hay varios disponibles, se elige el de inicio más reciente.
 - La fecha de finalización es opcional y se puede asignar o cambiar desde el panel. Al vencer, el carrusel deja de mostrarse en Inicio, pero permanece guardado con sus archivos.
@@ -184,13 +187,15 @@ Los archivos cargados se guardan mediante el disco público de Laravel. Los docu
 
 En la tabla `images`, un registro puede tener una imagen principal y dos imágenes adicionales. La galería pública permite buscar imágenes y filtrarlas por evento.
 
+Las imágenes de eventos, carruseles y álbumes se procesan con GD nativo, sin paquetes adicionales de Composer. Las dimensiones de las nuevas cargas se guardan para evitar saltos de diseño y mostrar los atributos `width` y `height`. Las columnas nuevas son nullable para conservar compatibilidad con los archivos ya existentes.
+
 ## SEO e indexación
 
-- Las páginas públicas utilizan título, descripción, URL canónica y metadatos Open Graph y Twitter.
+- Las páginas públicas utilizan título, descripción, URL canónica y metadatos Open Graph y Twitter. Las páginas de evento tienen además datos estructurados `Event` con sus fechas, lugar e imágenes.
 - La portada tiene como título principal **“Resguardo Indígena de Yascual | Yascual, Nariño, Colombia”**.
 - El layout público incluye datos estructurados JSON-LD para la organización.
 - `public/robots.txt` permite rastrear las páginas públicas, excluye rutas privadas conocidas y anuncia el sitemap.
-- `/sitemap.xml` se genera desde Laravel con las páginas públicas y los álbumes guardados; refleja los periodos añadidos desde el panel.
+- `/sitemap.xml` se genera desde Laravel con las páginas públicas, los álbumes guardados y las páginas de eventos. Incluye también las imágenes de eventos con el espacio de nombres `image:` de Google.
 
 Estos elementos facilitan que los buscadores comprendan y presenten el sitio, pero no garantizan aparecer en la primera posición. La indexación y el posicionamiento dependen también del contenido, la competencia, la autoridad, la calidad técnica y el tiempo de rastreo.
 
@@ -228,6 +233,7 @@ php artisan config:cache
 ```
 
 Comprueba que el `.env` de Hostinger mantenga los valores de producción y la conexión correcta a la base de datos. No ejecutes `php artisan db:seed` en el sitio público.
+Confirma también que GD esté habilitada para la versión de PHP que usa el sitio (por ejemplo, con `php -m | grep -i '^gd$'`). La migración añade columnas nullable; no requiere paquetes nuevos de Composer.
 
 ### Archivos públicos en Hostinger
 

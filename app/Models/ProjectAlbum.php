@@ -20,6 +20,8 @@ class ProjectAlbum extends Model
         'starts_at',
         'governor_name',
         'governor_photo',
+        'governor_photo_width',
+        'governor_photo_height',
         'governor_description',
         'corporation_description',
         'guard_description',

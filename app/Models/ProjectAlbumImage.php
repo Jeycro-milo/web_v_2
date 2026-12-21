@@ -12,6 +12,8 @@ class ProjectAlbumImage extends Model
         'file_path',
         'alt_text',
         'sort_order',
+        'width',
+        'height',
     ];
 
     public function album(): BelongsTo

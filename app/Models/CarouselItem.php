@@ -13,6 +13,8 @@ class CarouselItem extends Model
         'media_type',
         'duration_seconds',
         'position',
+        'width',
+        'height',
     ];
 
     public function carousel(): BelongsTo

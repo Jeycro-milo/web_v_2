@@ -9,7 +9,7 @@
 <div class="overflow-hidden rounded-[2rem] border border-amber-100/80 bg-gradient-to-br from-white via-amber-50/80 to-stone-100/80 shadow-[0_24px_70px_rgba(59,43,20,0.12)]">
 @if ($album->layout === 'institutional')
     <section class="relative mx-4 mt-6 min-h-[420px] overflow-hidden rounded-[2rem] bg-slate-900 shadow-xl sm:mx-6 lg:mx-8">
-        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($album->governor_photo) }}" alt="Gobernador {{ $album->governor_name }}, periodo {{ $album->year }}" class="absolute inset-0 h-full w-full object-cover" fetchpriority="high">
+        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($album->governor_photo) }}" alt="Gobernador {{ $album->governor_name }}, periodo {{ $album->year }}" width="{{ $album->governor_photo_width ?: 1200 }}" height="{{ $album->governor_photo_height ?: 800 }}" class="absolute inset-0 h-full w-full object-cover" fetchpriority="high">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
         <div class="absolute inset-x-0 bottom-0 p-7 text-white sm:p-12">
             <p class="text-sm font-bold uppercase tracking-[0.2em] text-amber-200">Periodo {{ $album->year }}</p>
@@ -21,14 +21,14 @@
     @if ($governorImages->isNotEmpty())
         <div class="mx-4 mt-4 grid grid-cols-2 gap-3 sm:mx-6 sm:grid-cols-3 lg:mx-8">
             @foreach ($governorImages as $image)
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Gobernador del Resguardo de Yascual' }}" class="h-40 w-full rounded-2xl object-cover" loading="lazy" decoding="async">
+                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Gobernador del Resguardo de Yascual' }}" width="{{ $image->width ?: 1200 }}" height="{{ $image->height ?: 800 }}" class="h-40 w-full rounded-2xl object-cover" loading="lazy" decoding="async">
             @endforeach
         </div>
     @endif
 @elseif ($album->layout === 'gallery')
     <section class="mx-4 mt-6 overflow-hidden rounded-[2rem] border border-amber-100 bg-white p-4 shadow-xl sm:mx-6 sm:p-6 lg:mx-8">
         <div class="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
-            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($album->governor_photo) }}" alt="Portada del gobernador {{ $album->governor_name }}, periodo {{ $album->year }}" class="h-72 w-full rounded-2xl object-cover sm:h-[440px]" fetchpriority="high">
+            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($album->governor_photo) }}" alt="Portada del gobernador {{ $album->governor_name }}, periodo {{ $album->year }}" width="{{ $album->governor_photo_width ?: 1200 }}" height="{{ $album->governor_photo_height ?: 800 }}" class="h-72 w-full rounded-2xl object-cover sm:h-[440px]" fetchpriority="high">
             <div class="flex flex-col justify-center rounded-2xl bg-amber-50 p-6 sm:p-8">
                 <p class="text-sm font-bold uppercase tracking-[0.2em] text-amber-800">Memoria · {{ $album->year }}</p>
                 <h{{ $headingLevel }} class="mt-3 text-3xl font-black text-slate-900 md:text-4xl">{{ $album->governor_name }}</h{{ $headingLevel }}>
@@ -39,7 +39,7 @@
         @if ($governorImages->isNotEmpty())
             <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 @foreach ($governorImages as $image)
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Gobernador del Resguardo de Yascual' }}" class="h-40 w-full rounded-2xl object-cover" loading="lazy" decoding="async">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Gobernador del Resguardo de Yascual' }}" width="{{ $image->width ?: 1200 }}" height="{{ $image->height ?: 800 }}" class="h-40 w-full rounded-2xl object-cover" loading="lazy" decoding="async">
                 @endforeach
             </div>
         @endif
@@ -48,7 +48,7 @@
     <section class="mt-6 overflow-hidden rounded-t-[2rem] bg-gradient-to-br from-white via-amber-50/80 to-stone-100/60 py-10 sm:py-12 lg:py-16">
         <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:px-10">
             <div class="h-72 overflow-hidden rounded-3xl shadow-[0_18px_40px_rgba(0,0,0,0.25)] md:h-[360px]">
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($album->governor_photo) }}" alt="Gobernador {{ $album->governor_name }}, periodo {{ $album->year }}" class="h-full w-full object-cover" fetchpriority="high">
+                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($album->governor_photo) }}" alt="Gobernador {{ $album->governor_name }}, periodo {{ $album->year }}" width="{{ $album->governor_photo_width ?: 1200 }}" height="{{ $album->governor_photo_height ?: 800 }}" class="h-full w-full object-cover" fetchpriority="high">
             </div>
             <div>
                 <p class="text-sm font-bold uppercase tracking-[0.2em] text-amber-800">Gobernador · {{ $album->year }}</p>
@@ -59,7 +59,7 @@
                 @if ($governorImages->isNotEmpty())
                     <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
                         @foreach ($governorImages as $image)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Gobernador del Resguardo de Yascual' }}" class="h-32 w-full rounded-xl object-cover" loading="lazy" decoding="async">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Gobernador del Resguardo de Yascual' }}" width="{{ $image->width ?: 1200 }}" height="{{ $image->height ?: 800 }}" class="h-32 w-full rounded-xl object-cover" loading="lazy" decoding="async">
                         @endforeach
                     </div>
                 @endif
@@ -79,7 +79,7 @@
                 @if ($corporationCover)
                     <div class="relative">
                         <div class="h-80 overflow-hidden rounded-2xl shadow-2xl md:h-[300px]">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($corporationCover->file_path) }}" alt="{{ $corporationCover->alt_text ?: 'Corporación del Resguardo Indígena de Yascual' }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($corporationCover->file_path) }}" alt="{{ $corporationCover->alt_text ?: 'Corporación del Resguardo Indígena de Yascual' }}" width="{{ $corporationCover->width ?: 1200 }}" height="{{ $corporationCover->height ?: 800 }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
                         </div>
                     </div>
                 @endif
@@ -87,7 +87,7 @@
             @if ($corporationImages->count() > 1)
                 <div class="mx-auto mt-5 grid max-w-7xl grid-cols-2 gap-3 px-4 sm:grid-cols-3 sm:px-6 lg:px-10">
                     @foreach ($corporationImages->skip(1) as $image)
-                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Corporación del Resguardo de Yascual' }}" class="h-40 w-full rounded-xl object-cover" loading="lazy" decoding="async">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Corporación del Resguardo de Yascual' }}" width="{{ $image->width ?: 1200 }}" height="{{ $image->height ?: 800 }}" class="h-40 w-full rounded-xl object-cover" loading="lazy" decoding="async">
                     @endforeach
                 </div>
             @endif
@@ -103,13 +103,13 @@
 
             <div class="mx-auto mt-10 grid max-w-7xl grid-cols-1 items-stretch gap-6 px-4 lg:grid-cols-3 sm:px-6 lg:px-10">
                 <div class="h-72 overflow-hidden rounded-3xl shadow-[0_18px_40px_rgba(0,0,0,0.25)] md:h-[420px] {{ $guardImages->count() > 1 ? 'lg:col-span-2' : 'lg:col-span-3' }}">
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($guardCover->file_path) }}" alt="{{ $guardCover->alt_text ?: 'Guardia Indígena protegiendo el territorio de Yascual' }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($guardCover->file_path) }}" alt="{{ $guardCover->alt_text ?: 'Guardia Indígena protegiendo el territorio de Yascual' }}" width="{{ $guardCover->width ?: 1200 }}" height="{{ $guardCover->height ?: 800 }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
                 </div>
                 @if ($guardImages->count() > 1)
                     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
                         @foreach ($guardImages->skip(1) as $image)
                             <div class="h-40 overflow-hidden rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.2)] md:h-[200px]">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Integrantes de la Guardia Indígena de Yascual' }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Integrantes de la Guardia Indígena de Yascual' }}" width="{{ $image->width ?: 1200 }}" height="{{ $image->height ?: 800 }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
                             </div>
                         @endforeach
                     </div>
@@ -130,7 +130,7 @@
                 </div>
                 <div class="grid gap-3 px-6 pb-6 sm:grid-cols-2 sm:px-8 sm:pb-8">
                     @foreach ($corporationImages as $image)
-                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Honorable Corporación del Resguardo de Yascual' }}" class="h-56 w-full rounded-2xl object-cover" loading="lazy" decoding="async">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Honorable Corporación del Resguardo de Yascual' }}" width="{{ $image->width ?: 1200 }}" height="{{ $image->height ?: 800 }}" class="h-56 w-full rounded-2xl object-cover" loading="lazy" decoding="async">
                     @endforeach
                 </div>
             </section>
@@ -145,7 +145,7 @@
                 </div>
                 <div class="grid gap-3 px-6 pb-6 sm:grid-cols-2 sm:px-8 sm:pb-8">
                     @foreach ($guardImages as $image)
-                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Guardia Indígena del Resguardo de Yascual' }}" class="h-56 w-full rounded-2xl object-cover" loading="lazy" decoding="async">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->file_path) }}" alt="{{ $image->alt_text ?: 'Guardia Indígena del Resguardo de Yascual' }}" width="{{ $image->width ?: 1200 }}" height="{{ $image->height ?: 800 }}" class="h-56 w-full rounded-2xl object-cover" loading="lazy" decoding="async">
                     @endforeach
                 </div>
             </section>

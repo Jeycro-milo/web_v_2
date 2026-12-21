@@ -49,7 +49,7 @@
                 <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
                     <div class="h-72 overflow-hidden rounded-3xl shadow-[0_18px_40px_rgba(0,0,0,0.25)] md:h-[420px]">
                         @if ($heroImage)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($heroImage->file_path) }}" alt="Desarrollo" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($heroImage->file_path) }}" alt="Desarrollo" width="{{ $heroImage->width ?: 1200 }}" height="{{ $heroImage->height ?: 800 }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
                         @else
                             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url('images/comunidad.jpeg') }}" alt="Desarrollo" class="h-full w-full object-cover" loading="lazy" decoding="async">
                         @endif
@@ -113,7 +113,7 @@
                     @forelse ($projectAlbums as $album)
                         <a href="{{ route('public.proyectos.album', $album->year) }}" class="group overflow-hidden rounded-3xl border border-amber-200/70 bg-white/90 shadow-[0_16px_38px_rgba(59,43,20,0.1)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_48px_rgba(59,43,20,0.17)] focus:outline-none focus:ring-2 focus:ring-amber-700 focus:ring-offset-2">
                             <div class="relative aspect-[4/3] overflow-hidden bg-amber-100">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($album->governor_photo) }}" alt="Portada del periodo {{ $album->year }}: {{ $album->governor_name }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async">
+                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($album->governor_photo) }}" alt="Portada del periodo {{ $album->year }}: {{ $album->governor_name }}" width="{{ $album->governor_photo_width ?: 1200 }}" height="{{ $album->governor_photo_height ?: 800 }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async">
                                 <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/5 to-transparent"></div>
                                 <div class="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
                                     <p class="text-xs font-bold uppercase tracking-[0.18em] text-amber-200">Periodo {{ $album->year }}</p>

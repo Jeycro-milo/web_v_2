@@ -90,8 +90,12 @@ class ProjectAlbumTest extends TestCase
         $this->assertSame(4, ProjectAlbumImage::query()->where('project_album_id', $previousAlbum->id)->count());
         $this->assertSame(3, ProjectAlbumImage::query()->where('project_album_id', $newAlbum->id)->count());
         $this->assertSame(1, ProjectAlbumImage::query()->where('project_album_id', $newAlbum->id)->where('section', 'gobernador')->count());
+        $this->assertSame(10, $newAlbum->governor_photo_width);
+        $this->assertSame(10, $newAlbum->governor_photo_height);
         Storage::disk('public')->assertExists($newAlbum->governor_photo);
         foreach ($newAlbum->images as $image) {
+            $this->assertSame(10, $image->width);
+            $this->assertSame(10, $image->height);
             Storage::disk('public')->assertExists($image->file_path);
         }
 

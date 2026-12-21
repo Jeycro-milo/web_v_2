@@ -33,7 +33,7 @@ class CarouselTest extends TestCase
             'ends_at' => $endsAt,
             'items' => [
                 [
-                    'file' => UploadedFile::fake()->create('fiesta.jpg', 20, 'image/jpeg'),
+                    'file' => UploadedFile::fake()->image('fiesta.jpg', 2000, 1000),
                     'duration_seconds' => 12,
                 ],
             ],
@@ -49,6 +49,8 @@ class CarouselTest extends TestCase
             'media_type' => 'image',
             'duration_seconds' => 12,
             'original_name' => 'fiesta.jpg',
+            'width' => 1600,
+            'height' => 800,
         ]);
         $this->assertCount(1, Storage::disk('public')->allFiles('carousels'));
 
